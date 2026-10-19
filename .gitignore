@@ -1,0 +1,89 @@
+# ══════════════════════════════════════════════════════════════════
+#  .gitignore chung cho cả repo (blockchain/ · frontend/ · backend/)
+#  Repo PUBLIC → tuyệt đối không commit private key, JWT, API key.
+#  Trước khi commit: `git status` và `git diff --cached --stat`.
+# ══════════════════════════════════════════════════════════════════
+
+# ── Bí mật & biến môi trường ─────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.keystore
+keystore/
+secrets/
+mnemonic*.txt
+# "Gói bí mật" (salt + khóa bảng điểm) tải về khi test Issuer Portal
+*secret-bundle*.json
+
+# ── Node.js ──────────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm/
+.pnpm-store/
+*.tsbuildinfo
+
+# ── Hardhat (blockchain/) ────────────────────────────────────────
+blockchain/artifacts/
+blockchain/cache/
+blockchain/types/
+blockchain/coverage/
+blockchain/dist/
+blockchain/bundle/
+blockchain/snapshots/
+blockchain/.gas-snapshot
+blockchain/gas-stats*.json
+blockchain/ignition/deployments/
+# Node local reset sau mỗi lần chạy → không commit bản ghi deploy localhost
+# (chỉ commit deployments/sepolia.json)
+blockchain/deployments/localhost.json
+
+# ── Frontend (Vite) ──────────────────────────────────────────────
+frontend/dist/
+frontend/dist-ssr/
+*.local
+
+# ── Python (backend/) ────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# ── Log & file tạm ───────────────────────────────────────────────
+logs/
+*.log
+tmp/
+.cache/
+
+# ── Hệ điều hành ─────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+$RECYCLE.BIN/
+
+# ── IDE / editor ─────────────────────────────────────────────────
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ── File tạm Office (báo cáo .docx / slide .pptx đang mở) ────────
+~$*
+*.tmp

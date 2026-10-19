@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "NomicFoundation.hardhat-solidity",
+    "ms-python.python",
+    "oxc.oxc-vscode",
+    "EditorConfig.EditorConfig",
+    "bierner.markdown-mermaid"
+  ]
+}

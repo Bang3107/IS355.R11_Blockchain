@@ -1,0 +1,25 @@
+# Chuẩn hóa xuống dòng LF cho mọi file văn bản (nhóm dùng cả Windows/macOS → tránh diff CRLF)
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# File nhị phân
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.docx binary
+*.pptx binary
+*.xlsx binary
+*.zip binary
+*.mp4 binary
+
+# GitHub nhận diện ngôn ngữ đúng
+*.sol linguist-language=Solidity
+frontend/src/contracts/** linguist-generated=true
+backend/app/contracts/** linguist-generated=true
