@@ -1,0 +1,53 @@
+{
+  "name": "Bằng Kỹ sư Hệ thống thông tin — UIT-2026-HTTT-000123",
+  "description": "Văn bằng tốt nghiệp do Trường ĐH Công nghệ Thông tin - ĐHQG-HCM cấp, xác thực trên blockchain bằng VeriCred. (Dữ liệu minh họa)",
+  "image": "ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
+  "external_url": "http://localhost:5173/verify?no=UIT-2026-HTTT-000123",
+  "attributes": [
+    { "trait_type": "Loại", "value": "Bằng tốt nghiệp" },
+    { "trait_type": "Đơn vị cấp", "value": "Trường ĐH Công nghệ Thông tin - ĐHQG-HCM" },
+    { "trait_type": "Ngành", "value": "Hệ thống thông tin" },
+    { "trait_type": "Năm tốt nghiệp", "value": 2026, "display_type": "number" }
+  ],
+  "credential": {
+    "schemaVersion": "1.0",
+    "credentialNo": "UIT-2026-HTTT-000123",
+    "type": "Degree",
+    "title": "Bằng Kỹ sư Hệ thống thông tin",
+    "issuer": {
+      "name": "Trường ĐH Công nghệ Thông tin - ĐHQG-HCM",
+      "address": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "type": "Education",
+      "website": "https://www.uit.edu.vn"
+    },
+    "holder": {
+      "name": "Nguyễn Văn A",
+      "address": "0x90F79bf6EB2c4f870365E785982E1f101E93b906"
+    },
+    "issueDate": "2026-06-30",
+    "expiryDate": null,
+    "program": {
+      "institution": "Trường ĐH Công nghệ Thông tin - ĐHQG-HCM",
+      "major": "Hệ thống thông tin",
+      "degreeLevel": "Kỹ sư",
+      "graduationYear": 2026
+    },
+    "document": {
+      "cid": "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
+      "sha256": "0x92d6ad396927fe134d7966dd547271b03a2daaca5c3cfb6415567876e9f66d35",
+      "mimeType": "application/pdf",
+      "fileName": "bang-tot-nghiep.pdf"
+    },
+    "transcript": {
+      "cid": "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku",
+      "encrypted": true,
+      "algorithm": "AES-GCM-256",
+      "iv": "AAECAwQFBgcICQoL",
+      "mimeType": "application/pdf"
+    },
+    "privacy": {
+      "hashScheme": "keccak256(abi.encodePacked(bytes32 salt, string label:value))",
+      "fields": ["CCCD", "GPA"]
+    }
+  }
+}

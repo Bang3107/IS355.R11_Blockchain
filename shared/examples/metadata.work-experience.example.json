@@ -1,0 +1,43 @@
+{
+  "name": "Xác nhận kinh nghiệm làm việc — ABC-2026-WE-000001",
+  "description": "Xác nhận quá trình làm việc do Công ty TNHH ABC cấp, xác thực trên blockchain bằng VeriCred. (Dữ liệu minh họa)",
+  "external_url": "http://localhost:5173/verify?no=ABC-2026-WE-000001",
+  "attributes": [
+    { "trait_type": "Loại", "value": "Xác nhận kinh nghiệm làm việc" },
+    { "trait_type": "Đơn vị cấp", "value": "Công ty TNHH ABC" },
+    { "trait_type": "Vị trí", "value": "Thực tập sinh Blockchain Developer" }
+  ],
+  "credential": {
+    "schemaVersion": "1.0",
+    "credentialNo": "ABC-2026-WE-000001",
+    "type": "WorkExperience",
+    "title": "Xác nhận kinh nghiệm: Thực tập sinh Blockchain Developer",
+    "issuer": {
+      "name": "Công ty TNHH ABC",
+      "address": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "type": "Enterprise",
+      "website": "https://abc.example"
+    },
+    "holder": {
+      "name": "Nguyễn Văn A",
+      "address": "0x90F79bf6EB2c4f870365E785982E1f101E93b906"
+    },
+    "issueDate": "2026-10-01",
+    "employment": {
+      "position": "Thực tập sinh Blockchain Developer",
+      "department": "Phòng R&D",
+      "startDate": "2026-06-01",
+      "endDate": "2026-09-30"
+    },
+    "document": {
+      "cid": "bafkreidvbhs33ighmljlvr7zbv2ywwzcmp5adtf4kqvlly67cy56bdtmve",
+      "sha256": "0xb0833add75f0f908efaffb7efc1ffd127ff01acfa805354e482682f43dd52742",
+      "mimeType": "application/pdf",
+      "fileName": "xac-nhan-kinh-nghiem.pdf"
+    },
+    "privacy": {
+      "hashScheme": "keccak256(abi.encodePacked(bytes32 salt, string label:value))",
+      "fields": ["CCCD"]
+    }
+  }
+}
