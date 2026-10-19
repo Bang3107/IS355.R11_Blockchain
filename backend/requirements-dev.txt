@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest==9.1.1
+# TestClient của Starlette dùng httpx2
+httpx2==2.14.0

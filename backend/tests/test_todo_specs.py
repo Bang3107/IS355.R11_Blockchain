@@ -1,0 +1,44 @@
+"""Đặc tả cho phần còn TODO — đang skip. Người phụ trách hiện thực xong thì xóa dòng @pytest.mark.skip."""
+
+import pytest
+
+SALT = "0x" + "11" * 32
+
+
+@pytest.mark.skip(reason="TODO(vu): hiện thực app/services/hashing.py rồi bỏ skip")
+def test_personal_data_hash_matches_contract_vectors():
+    from app.services.hashing import personal_data_hash
+
+    assert personal_data_hash(SALT, "CCCD", "079205001234") == (
+        "0x30c29bcb0d91e2372197bc596ba1cb94df6fca8ff39c173ae78d6ff11ab3c789"
+    )
+    assert personal_data_hash(SALT, "GPA", "3.45/4") == (
+        "0x0665cc1dad35a95eb18f81e7bff1af02e032e183a95826755fb85fc5de3d42b9"
+    )
+
+
+@pytest.mark.skip(reason="TODO(vu): cần `npm run node` + `deploy:local` + `seed:local`, hiện thực app/services/chain.py")
+def test_verify_seeded_credential_via_api(client):
+    res = client.get("/api/credentials/UIT-2026-HTTT-000001/verify")
+
+    assert res.status_code == 200
+    body = res.json()
+    assert body["isValid"] is True
+    assert body["status"] == "Valid"
+    assert body["credential"]["holder"] == "0x90F79bf6EB2c4f870365E785982E1f101E93b906"
+    assert body["issuer"]["issuerType"] == "Education"
+
+    owner = client.get(
+        "/api/ownership", params={"holder": body["credential"]["holder"], "tokenId": body["credential"]["id"]}
+    )
+    assert owner.json()["owns"] is True
+
+
+@pytest.mark.skip(reason="TODO(bao): cần PINATA_JWT thật trong backend/.env, hiện thực PinataClient")
+def test_upload_small_file_to_pinata(client):
+    res = client.post("/api/ipfs/file", files={"file": ("hello.txt", b"VeriCred", "application/octet-stream")})
+
+    assert res.status_code == 200
+    body = res.json()
+    assert body["cid"].startswith(("bafk", "Qm"))
+    assert body["sha256"] == "0x" + __import__("hashlib").sha256(b"VeriCred").hexdigest()
