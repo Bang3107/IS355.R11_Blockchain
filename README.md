@@ -53,7 +53,7 @@
 | STT | MSSV | Họ và Tên | Vai trò | Github | Email |
 | :---: | :---: | :--- | :--- | :--- | :--- |
 | 1 | *(cập nhật)* | Phạm Bằng | Nhóm trưởng · TC1 Smart contract | [Bang3107](https://github.com/Bang3107) | *(cập nhật)* |
-| 2 | *(cập nhật)* | Thái Văn Vũ | TC4 Soulbound Token · Web3.py | *(cập nhật)* | *(cập nhật)* |
+| 2 | 23521816 | Thái Văn Vũ | TC4 Soulbound Token · Web3.py | [VuHT02](https://github.com/VuHT02)| 23521816@gm.uit.edu.vn|
 | 3 | 23520588 | Nguyễn Lan Hương | TC2 Frontend | [Hinno](https://github.com/HinnoNguyen) | 23520588@gm.uit.edu.vn |
 | 4 | 23520121 | Nguyễn Gia Bảo | TC3 IPFS · Backend | [VN-Hugo](https://github.com/VN-Hugo) | 23520121@gm.uit.edu.vn |
 
