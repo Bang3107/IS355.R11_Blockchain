@@ -15,7 +15,7 @@ export default function AdminPage() {
 
       <TodoChecklist
         items={[
-          { owner: "Bằng", task: "Kết nối ví (useWallet của Hương); kiểm tra hasRole(DEFAULT_ADMIN_ROLE) — không phải admin thì chỉ cho xem danh sách." },
+          { owner: "Bằng", task: "Kết nối ví (useWallet() trong lib/wallet.ts); kiểm tra hasRole(DEFAULT_ADMIN_ROLE) — không phải admin thì chỉ cho xem danh sách." },
           { owner: "Bằng", task: "Form thêm issuer: địa chỉ ví, tên đơn vị, loại (Cơ sở giáo dục / Doanh nghiệp), website → addIssuer()." },
           { owner: "Bằng", task: "Bảng issuer: getIssuerAccounts() + getIssuer() → tên, loại, trạng thái, ngày đăng ký; nút “Gỡ quyền” → removeIssuer()." },
           { owner: "Bằng", task: "Hiển thị lỗi custom error dễ hiểu (IssuerAlreadyActive, IssuerNotActive, AccessControlUnauthorizedAccount)." },

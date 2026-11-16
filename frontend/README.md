@@ -29,14 +29,14 @@ src/
 ├── lib/
 │   ├── contracts.ts        # ✅ getRegistry() / getSbt() / getReadProvider()
 │   ├── types.ts            # ✅ kiểu & enum khớp Solidity, nhãn tiếng Việt, hàm parse kết quả
-│   ├── wallet.ts           # ⏳ TODO(huong)  kết nối MetaMask, đổi mạng, useWallet
+│   ├── wallet.ts           # ✅ kết nối MetaMask, đổi/thêm mạng, useWallet() + requireSigner()
 │   ├── share.ts            # ⏳ TODO(huong)  link/QR chia sẻ cho nhà tuyển dụng
 │   ├── crypto.ts           # ✅ salt, băm CCCD/GPA, SHA-256 file, kiểm tra toàn vẹn, AES-GCM
 │   ├── ipfs.ts             # ✅ upload qua backend, tải theo CID, Retrieve + so SHA-256
 │   ├── metadata.ts         # ✅ dựng metadata JSON theo shared/schemas
 │   ├── issuance.ts         # ✅ prepareIssuance(): băm → mã hóa → upload IPFS → IssueRequest + gói bí mật
 │   └── todo.ts             # helper đánh dấu chức năng chưa làm
-├── components/             # Layout (menu), TodoChecklist, DocumentIntegrityCheck, TranscriptViewer
+├── components/             # Layout (menu), WalletProvider + WalletButton, TodoChecklist, DocumentIntegrityCheck, TranscriptViewer
 └── pages/                  # Home ✅ · Admin ⏳ · IssuerPortal ⏳ · Portfolio ⏳ · Verifier ⏳
 ```
 
@@ -44,7 +44,7 @@ Mỗi trang đang hiển thị danh sách việc cần làm kèm người phụ 
 
 ## Quy ước
 
-- **Gửi giao dịch:** `getRegistry(signer)` với signer từ MetaMask. **Chỉ đọc:** `getRegistry()` (RPC chỉ-đọc, không cần ví).
+- **Gửi giao dịch:** `getRegistry(useWallet().requireSigner())` — signer từ MetaMask, tự báo lỗi tiếng Việt nếu chưa kết nối/sai mạng. **Chỉ đọc:** `getRegistry()` (RPC chỉ-đọc, không cần ví).
 - **Không đặt bí mật** trong biến `VITE_*` — chúng bị nhúng vào bundle. Upload IPFS luôn đi qua backend.
 - Hợp đồng đổi ABI → chạy `npm run export-abi` trong `blockchain/` rồi commit `src/contracts/`.
 - Thông báo lỗi hiển thị cho người dùng bằng tiếng Việt; custom error của contract (VD `CredentialNoAlreadyUsed`) cần được dịch sang câu dễ hiểu.

@@ -10,6 +10,8 @@
   --ok-bg: #dcfce7;
   --error: #b91c1c;
   --error-bg: #fee2e2;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
   --radius: 12px;
 
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -30,6 +32,8 @@
     --ok-bg: #14532d;
     --error: #fca5a5;
     --error-bg: #7f1d1d;
+    --warn: #fbbf24;
+    --warn-bg: #78350f;
   }
 }
 
@@ -241,6 +245,16 @@ h1 {
     padding: 12px 16px;
   }
 
+  /* Hàng 1: logo · mạng · ví — hàng 2: menu (tránh tràn ngang trên điện thoại) */
+  .nav {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .chain-pill {
+    margin-left: auto;
+  }
+
   .kv {
     grid-template-columns: 1fr;
   }
@@ -290,4 +304,80 @@ h1 {
 .dropzone:focus-visible {
   border-color: var(--primary);
   color: var(--text);
+}
+
+/* ── Nút ví trên header (WalletButton) ── */
+.wallet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 10px;
+  max-width: 100%;
+}
+
+.btn-sm {
+  display: inline-block;
+  padding: 6px 12px;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.btn-warn {
+  background: var(--warn-bg);
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.btn-link {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 4px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.btn-link:hover {
+  color: var(--text);
+}
+
+.wallet-address {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.wallet-address code {
+  word-break: normal;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.dot.ok {
+  background: var(--ok);
+}
+
+.dot.warn {
+  background: var(--warn);
+}
+
+.wallet-error {
+  flex-basis: 100%;
+  max-width: 420px;
+  margin-left: auto;
+  text-align: right;
+  font-size: 0.8rem;
+  color: var(--error);
 }
