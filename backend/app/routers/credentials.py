@@ -1,14 +1,17 @@
 """API xác thực cho hệ thống HR / bên thứ ba (đọc on-chain bằng Web3.py) · Phụ trách: Vũ."""
 
-from typing import Annotated
+from collections.abc import Callable
+from typing import Annotated, TypeVar
 
 from fastapi import APIRouter, HTTPException, Query
 from web3 import Web3
 
 from app.schemas import CredentialOut, OwnershipOut, VerificationOut
 from app.services import chain
+from app.services.chain import ChainUnavailableError
 
 router = APIRouter()
+T = TypeVar("T")
 
 
 def _checksum(address: str) -> str:
@@ -17,13 +20,20 @@ def _checksum(address: str) -> str:
     return Web3.to_checksum_address(address)
 
 
+def _call_chain(fn: Callable[[], T]) -> T:
+    try:
+        return fn()
+    except ChainUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
 @router.get(
     "/credentials/{credential_no}/verify",
     response_model=VerificationOut,
     summary="verifyCredential() — chứng chỉ có hợp lệ và còn hiệu lực không",
 )
 def verify_credential(credential_no: str) -> VerificationOut:
-    return chain.verify_credential(credential_no)
+    return _call_chain(lambda: chain.verify_credential(credential_no))
 
 
 @router.get(
@@ -32,10 +42,12 @@ def verify_credential(credential_no: str) -> VerificationOut:
     summary="Danh sách chứng chỉ của một ví (User Portfolio)",
 )
 def holder_credentials(address: str) -> list[CredentialOut]:
-    return chain.list_holder_credentials(_checksum(address))
+    checksummed = _checksum(address)
+    return _call_chain(lambda: chain.list_holder_credentials(checksummed))
 
 
 @router.get("/ownership", response_model=OwnershipOut, summary="checkOwnership() — ví có nắm giữ SBT không")
 def ownership(holder: str, token_id: Annotated[int, Query(alias="tokenId", ge=1)]) -> OwnershipOut:
-    holder = _checksum(holder)
-    return OwnershipOut(holder=holder, token_id=token_id, owns=chain.check_ownership(holder, token_id))
+    checksummed = _checksum(holder)
+    owns = _call_chain(lambda: chain.check_ownership(checksummed, token_id))
+    return OwnershipOut(holder=checksummed, token_id=token_id, owns=owns)
