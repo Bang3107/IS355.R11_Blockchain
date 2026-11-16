@@ -249,3 +249,45 @@ h1 {
     margin-bottom: 8px;
   }
 }
+
+/* ── Nút & vùng kéo-thả file (DocumentIntegrityCheck, TranscriptViewer — Bảo) ── */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.btn {
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #fff;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.dropzone {
+  margin: 12px 0;
+  padding: 20px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  text-align: center;
+  cursor: pointer;
+}
+
+.dropzone.dragging,
+.dropzone:hover,
+.dropzone:focus-visible {
+  border-color: var(--primary);
+  color: var(--text);
+}

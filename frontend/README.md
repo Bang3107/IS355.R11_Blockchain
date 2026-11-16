@@ -18,7 +18,7 @@ Trước đó cần có blockchain local + hợp đồng đã deploy (xem [block
 | `npm run dev` | Dev server |
 | `npm run build` | Type-check (tsc) + build production |
 | `npm run lint` | oxlint |
-| `npm test` | vitest (đặc tả `crypto.test.ts` đang `skip`) |
+| `npm test` | vitest (`src/**/*.test.ts`) |
 
 ## Cấu trúc
 
@@ -31,11 +31,12 @@ src/
 │   ├── types.ts            # ✅ kiểu & enum khớp Solidity, nhãn tiếng Việt, hàm parse kết quả
 │   ├── wallet.ts           # ⏳ TODO(huong)  kết nối MetaMask, đổi mạng, useWallet
 │   ├── share.ts            # ⏳ TODO(huong)  link/QR chia sẻ cho nhà tuyển dụng
-│   ├── crypto.ts           # ⏳ TODO(bao)    salt, băm CCCD/GPA, SHA-256 file, AES-GCM
-│   ├── ipfs.ts             # ⏳ TODO(bao)    upload qua backend, tải theo CID
-│   ├── metadata.ts         # ⏳ TODO(bao)    dựng metadata JSON theo shared/schemas
+│   ├── crypto.ts           # ✅ salt, băm CCCD/GPA, SHA-256 file, kiểm tra toàn vẹn, AES-GCM
+│   ├── ipfs.ts             # ✅ upload qua backend, tải theo CID, Retrieve + so SHA-256
+│   ├── metadata.ts         # ✅ dựng metadata JSON theo shared/schemas
+│   ├── issuance.ts         # ✅ prepareIssuance(): băm → mã hóa → upload IPFS → IssueRequest + gói bí mật
 │   └── todo.ts             # helper đánh dấu chức năng chưa làm
-├── components/             # Layout (menu), TodoChecklist
+├── components/             # Layout (menu), TodoChecklist, DocumentIntegrityCheck, TranscriptViewer
 └── pages/                  # Home ✅ · Admin ⏳ · IssuerPortal ⏳ · Portfolio ⏳ · Verifier ⏳
 ```
 

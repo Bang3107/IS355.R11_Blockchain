@@ -19,7 +19,7 @@ export default function PortfolioPage() {
           { owner: "Hương", task: "Chi tiết chứng chỉ: metadata từ IPFS, link xem file bằng gốc (ipfsUrl(documentCID)), lý do nếu đã thu hồi." },
           { owner: "Hương", task: "Nhập “Gói bí mật” (dán JSON / tải file / quét QR) → lưu localStorage theo số hiệu (bọc try/catch)." },
           { owner: "Hương", task: "Tạo link + QR chia sẻ cho nhà tuyển dụng (lib/share.ts, qrcode.react); tùy chọn kèm/không kèm salt & khóa bảng điểm." },
-          { owner: "Bảo", task: "Nút “Xem bảng điểm”: tải transcriptCID từ IPFS và giải mã bằng khóa trong gói bí mật." },
+          { owner: "Bảo", done: true, task: "Nút “Xem bảng điểm”: tải transcriptCID từ IPFS và giải mã bằng khóa trong gói bí mật — <TranscriptViewer>." },
           { owner: "Vũ", task: "Hướng dẫn “Thêm NFT vào MetaMask” (địa chỉ CredentialSBT + tokenId) và kiểm tra hiển thị metadata/ảnh." },
         ]}
       />
