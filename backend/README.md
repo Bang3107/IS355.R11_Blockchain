@@ -30,8 +30,8 @@ uvicorn app.main:app --reload
 | Method | Path | Mô tả | Trạng thái |
 | --- | --- | --- | --- |
 | GET | `/api/health` | Cấu hình, chainId, địa chỉ hợp đồng, kết nối RPC | ✅ |
-| POST | `/api/ipfs/file` | Upload file bằng / bảng điểm đã mã hóa (multipart `file`, `name`) | ⏳ TODO(bao) |
-| POST | `/api/ipfs/json` | Upload metadata JSON — **đã validate** theo [lược đồ chung](../shared/schemas/credential-metadata.schema.json) | ⏳ TODO(bao) phần Pinata |
+| POST | `/api/ipfs/file` | Upload file bằng / bảng điểm đã mã hóa (multipart `file`, `name`) — tối đa `MAX_UPLOAD_MB` (413), chỉ PDF/PNG/JPG/octet-stream (415) | ✅ |
+| POST | `/api/ipfs/json` | Upload metadata JSON — **đã validate** theo [lược đồ chung](../shared/schemas/credential-metadata.schema.json) | ✅ |
 | GET | `/api/credentials/{credentialNo}/verify` | `verifyCredential()` + thông tin issuer | ⏳ TODO(vu) |
 | GET | `/api/holders/{address}/credentials` | Danh sách chứng chỉ của ví | ⏳ TODO(vu) |
 | GET | `/api/ownership?holder=0x…&tokenId=1` | `checkOwnership()` trên SBT | ⏳ TODO(vu) |
@@ -69,7 +69,7 @@ app/
     ├── chain.py            # ✅ get_web3/get_registry/get_sbt · ⏳ TODO(vu) nghiệp vụ
     ├── hashing.py          # ⏳ TODO(vu) lược đồ băm CCCD/GPA bằng Python
     ├── metadata.py         # ✅ validate metadata theo JSON Schema
-    └── pinata.py           # ⏳ TODO(bao) upload Pinata
+    └── pinata.py           # ✅ upload Pinata (network=public), lỗi Pinata → 502/504
 scripts/verify_cli.py       # ⏳ TODO(vu)
 tests/                      # pytest
 ```

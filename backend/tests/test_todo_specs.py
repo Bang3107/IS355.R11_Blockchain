@@ -34,7 +34,14 @@ def test_verify_seeded_credential_via_api(client):
     assert owner.json()["owns"] is True
 
 
-@pytest.mark.skip(reason="TODO(bao): cần PINATA_JWT thật trong backend/.env, hiện thực PinataClient")
+def _has_pinata_jwt() -> bool:
+    from app.config import get_settings
+
+    jwt = get_settings().pinata_jwt
+    return jwt is not None and bool(jwt.get_secret_value())
+
+
+@pytest.mark.skipif(not _has_pinata_jwt(), reason="Gọi Pinata thật — cần PINATA_JWT trong backend/.env (CI không có)")
 def test_upload_small_file_to_pinata(client):
     res = client.post("/api/ipfs/file", files={"file": ("hello.txt", b"VeriCred", "application/octet-stream")})
 
