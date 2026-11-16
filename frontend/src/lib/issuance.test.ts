@@ -128,7 +128,19 @@ describe("issuance.ts", () => {
       prepareIssuance({ ...FORM, documentFile: new File(["x"], "a.txt", { type: "text/plain" }) }),
     ).rejects.toThrow("PDF, PNG hoặc JPG");
     await expect(prepareIssuance({ ...FORM, citizenId: "123" })).rejects.toThrow("12 chữ số");
+    await expect(prepareIssuance({ ...FORM, credentialNo: "   " })).rejects.toThrow("Nhập số hiệu");
     expect(uploads).toHaveLength(0);
+  });
+
+  it("chuẩn hóa số hiệu (trim + viết hoa) ở mọi nơi: request, metadata, gói bí mật, tên file upload", async () => {
+    const uploads = mockBackend();
+
+    const { request, secret, metadata } = await prepareIssuance({ ...FORM, credentialNo: "  uit-2026-httt-000123 " });
+
+    expect(request.credentialNo).toBe("UIT-2026-HTTT-000123");
+    expect(secret.credentialNo).toBe("UIT-2026-HTTT-000123");
+    expect(metadata.credential.credentialNo).toBe("UIT-2026-HTTT-000123");
+    expect(uploads.every((u) => u.name.startsWith("UIT-2026-HTTT-000123-"))).toBe(true);
   });
 
   it("expiryToTimestamp: cuối ngày giờ Việt Nam; trống = 0", () => {

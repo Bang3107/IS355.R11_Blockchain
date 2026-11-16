@@ -30,21 +30,26 @@ src/
 │   ├── contracts.ts        # ✅ getRegistry() / getSbt() / getReadProvider()
 │   ├── types.ts            # ✅ kiểu & enum khớp Solidity, nhãn tiếng Việt, hàm parse kết quả
 │   ├── wallet.ts           # ✅ kết nối MetaMask, đổi/thêm mạng, useWallet() + requireSigner()
+│   ├── tx.ts               # ✅ useTx(): gửi giao dịch, theo dõi chờ ký → chờ xác nhận → thành công/lỗi
+│   ├── errors.ts           # ✅ contractErrorMessage(): custom error / lỗi ví / RPC → câu tiếng Việt
+│   ├── format.ts           # ✅ normalizeCredentialNo(), formatDate(), normalizeWebsite(), safeHttpUrl()
 │   ├── share.ts            # ⏳ TODO(huong)  link/QR chia sẻ cho nhà tuyển dụng
 │   ├── crypto.ts           # ✅ salt, băm CCCD/GPA, SHA-256 file, kiểm tra toàn vẹn, AES-GCM
 │   ├── ipfs.ts             # ✅ upload qua backend, tải theo CID, Retrieve + so SHA-256
 │   ├── metadata.ts         # ✅ dựng metadata JSON theo shared/schemas
 │   ├── issuance.ts         # ✅ prepareIssuance(): băm → mã hóa → upload IPFS → IssueRequest + gói bí mật
 │   └── todo.ts             # helper đánh dấu chức năng chưa làm
-├── components/             # Layout (menu), WalletProvider + WalletButton, TodoChecklist, DocumentIntegrityCheck, TranscriptViewer
-└── pages/                  # Home ✅ · Admin ⏳ · IssuerPortal ⏳ · Portfolio ⏳ · Verifier ⏳
+├── components/             # Layout (menu), WalletProvider + WalletButton, TxStatus, TodoChecklist, DocumentIntegrityCheck, TranscriptViewer
+└── pages/                  # Home ✅ · Admin ✅ · IssuerPortal ⏳ · Portfolio ⏳ · Verifier ⏳
 ```
 
 Mỗi trang đang hiển thị danh sách việc cần làm kèm người phụ trách — xóa `<TodoChecklist>` khi trang hoàn thiện. Tìm mọi việc còn lại: tìm `TODO(` trong VS Code.
 
 ## Quy ước
 
-- **Gửi giao dịch:** `getRegistry(useWallet().requireSigner())` — signer từ MetaMask, tự báo lỗi tiếng Việt nếu chưa kết nối/sai mạng. **Chỉ đọc:** `getRegistry()` (RPC chỉ-đọc, không cần ví).
+- **Gửi giao dịch:** `tx.run("Nhãn", () => getRegistry(wallet.requireSigner()).hàm(...))` với `const tx = useTx()`, hiển thị bằng `<TxStatus state={tx.state} />` — tự báo lỗi tiếng Việt nếu chưa kết nối / sai mạng / hợp đồng từ chối. Mẫu: `pages/AdminPage.tsx`. **Chỉ đọc:** `getRegistry()` (RPC chỉ-đọc, không cần ví).
+- **Số hiệu chứng chỉ:** luôn qua `normalizeCredentialNo()` (trim + viết hoa…) trước khi ghi lên chain **và** trước khi tra cứu — hợp đồng so khớp từng byte.
 - **Không đặt bí mật** trong biến `VITE_*` — chúng bị nhúng vào bundle. Upload IPFS luôn đi qua backend.
 - Hợp đồng đổi ABI → chạy `npm run export-abi` trong `blockchain/` rồi commit `src/contracts/`.
-- Thông báo lỗi hiển thị cho người dùng bằng tiếng Việt; custom error của contract (VD `CredentialNoAlreadyUsed`) cần được dịch sang câu dễ hiểu.
+- Thông báo lỗi hiển thị cho người dùng bằng tiếng Việt: bọc mọi lỗi gọi hợp đồng bằng `contractErrorMessage(err)` (đã dịch đủ custom error của 2 hợp đồng, kể cả AccessControl / ERC-721).
+- Dữ liệu on-chain gắn vào `href` (VD website issuer) phải qua `safeHttpUrl()` để chặn `javascript:`.

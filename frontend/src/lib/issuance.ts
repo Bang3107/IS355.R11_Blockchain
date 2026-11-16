@@ -1,6 +1,7 @@
 import { ZeroHash } from "ethers";
 
 import { encryptFile, formatGpa, generateSalt, hashPersonalField, normalizeCitizenId, sha256File } from "./crypto";
+import { credentialNoError, normalizeCredentialNo } from "./format";
 import { uploadFile, uploadJson, type UploadResult } from "./ipfs";
 import { buildCredentialMetadata, type CredentialMetadata, type MetadataCredentialType } from "./metadata";
 import type { SecretBundle } from "./share";
@@ -80,7 +81,10 @@ export async function prepareIssuance(
   if (!DOCUMENT_MIME_TYPES.includes(mimeType)) {
     throw new Error("File bằng phải là PDF, PNG hoặc JPG");
   }
-  const credentialNo = form.credentialNo.trim();
+  // Chuẩn hóa giống hệt lúc Verifier tra cứu (trim + viết hoa…) — hợp đồng so khớp từng byte
+  const credentialNo = normalizeCredentialNo(form.credentialNo);
+  const credentialNoProblem = credentialNoError(credentialNo);
+  if (credentialNoProblem) throw new Error(credentialNoProblem);
   const expiresAt = expiryToTimestamp(form.expiryDate);
 
   // 1. Băm dữ liệu cá nhân + hash file bằng (toàn bộ trên trình duyệt)
