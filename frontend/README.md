@@ -35,8 +35,9 @@ src/
 │   ├── ipfs.ts             # ✅ upload qua backend, tải theo CID, Retrieve + so SHA-256
 │   ├── metadata.ts         # ✅ dựng metadata JSON theo shared/schemas
 │   ├── issuance.ts         # ✅ prepareIssuance(): băm → mã hóa → upload IPFS → IssueRequest + gói bí mật
+│   ├── sbt.ts              # ✅ verifySbtOwnership(), buildSbtImportInfo(), watchSbtInMetaMask()
 │   └── todo.ts             # helper đánh dấu chức năng chưa làm
-├── components/             # Layout (menu), TodoChecklist, DocumentIntegrityCheck, TranscriptViewer
+├── components/             # Layout, TodoChecklist, DocumentIntegrityCheck, TranscriptViewer, SbtOwnershipCheck, ImportSbtGuide
 └── pages/                  # Home ✅ · Admin ⏳ · IssuerPortal ⏳ · Portfolio ⏳ · Verifier ⏳
 ```
 
