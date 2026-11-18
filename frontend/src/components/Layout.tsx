@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from "react-router";
 
 import { CHAIN } from "../config";
+import ThemeToggle from "./ThemeToggle";
 import WalletButton from "./WalletButton";
 
 const NAV_ITEMS = [
@@ -29,6 +30,7 @@ export default function Layout() {
           {CHAIN.name}
         </span>
         <WalletButton />
+        <ThemeToggle />
       </header>
       <main className="app-main">
         <Outlet />

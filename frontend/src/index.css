@@ -14,14 +14,34 @@
   --warn-bg: #fef3c7;
   --radius: 12px;
 
+  color-scheme: light;
+
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
   line-height: 1.55;
 }
 
+/* Chế độ tối: theo nút gạt (data-theme="dark") hoặc theo hệ điều hành khi chưa chọn (lib/theme.ts) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1420;
+  --surface: #171e2e;
+  --text: #e6e9f2;
+  --muted: #98a2bd;
+  --border: #2a3247;
+  --primary: #6b9bff;
+  --ok: #4ade80;
+  --ok-bg: #14532d;
+  --error: #fca5a5;
+  --error-bg: #7f1d1d;
+  --warn: #fbbf24;
+  --warn-bg: #78350f;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --bg: #0f1420;
     --surface: #171e2e;
     --text: #e6e9f2;
@@ -803,4 +823,79 @@ table.data tr.inactive strong {
   .qr-viewport {
     max-width: none;
   }
+}
+
+/* ── Nút gạt sáng / tối (header) ── */
+.theme-toggle {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.theme-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--warn);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  transition: transform 0.2s ease;
+}
+
+.theme-toggle.on .theme-toggle-thumb {
+  transform: translateX(24px);
+  color: var(--primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle-thumb {
+    transition: none;
+  }
+}
+
+/* ── Trang 404 ── */
+.not-found {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.not-found-code {
+  margin: 0;
+  font-size: 5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--primary);
+  opacity: 0.85;
+}
+
+.not-found .lead {
+  margin: 8px auto 4px;
+}
+
+.not-found .actions {
+  justify-content: center;
+}
+
+.not-found .btn {
+  text-decoration: none;
 }
