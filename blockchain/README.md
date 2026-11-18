@@ -80,7 +80,7 @@ Vai trò các ví mẫu (private key in ra ở terminal 1 khi chạy `npm run no
 | `npm run build` | Compile hợp đồng |
 | `npm run export-abi` | Chỉ xuất lại ABI sang frontend/backend (sau khi sửa contract) |
 | `npm run deploy:local` / `deploy:sepolia` | Deploy + cấp `MINTER_ROLE` + xuất ABI & địa chỉ |
-| `npm run seed:local` | Dữ liệu mẫu trên node local |
+| `npm run seed:local` / `seed:sepolia` | Dữ liệu mẫu trên node local / Sepolia (tự upload IPFS nếu có `PINATA_JWT`) |
 | `npm run verify:sepolia` | Verify mã nguồn trên Etherscan (đọc `deployments/sepolia.json`) |
 
 Kết quả deploy được ghi vào:

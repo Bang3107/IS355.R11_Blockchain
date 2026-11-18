@@ -13,6 +13,7 @@
     "deploy:local": "hardhat run scripts/deploy.ts --network localhost",
     "seed:local": "hardhat run scripts/seed.ts --network localhost",
     "deploy:sepolia": "hardhat run scripts/deploy.ts --network sepolia",
+    "seed:sepolia": "hardhat run scripts/seed-sepolia.ts --network sepolia",
     "verify:sepolia": "hardhat run scripts/verify.ts --network sepolia",
     "export-abi": "hardhat run scripts/export-abi.ts"
   },
