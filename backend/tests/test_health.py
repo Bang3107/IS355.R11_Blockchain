@@ -1,3 +1,6 @@
+from app.services.chain import ChainUnavailableError
+
+
 def test_health_returns_config_even_without_node(client):
     res = client.get("/api/health")
 
@@ -8,11 +11,15 @@ def test_health_returns_config_even_without_node(client):
     assert isinstance(body["rpcConnected"], bool)
 
 
-def test_todo_endpoints_return_501_with_owner(client):
+def test_chain_endpoints_return_503_when_rpc_unavailable(client, monkeypatch):
+    def broken(*_args, **_kwargs):
+        raise ChainUnavailableError("RPC không phản hồi")
+
+    monkeypatch.setattr("app.services.chain.verify_credential", broken)
     res = client.get("/api/credentials/UIT-2026-HTTT-000001/verify")
 
-    assert res.status_code == 501
-    assert "TODO(vu)" in res.json()["detail"]
+    assert res.status_code == 503
+    assert "RPC" in res.json()["detail"]
 
 
 def test_invalid_holder_address_is_rejected(client):

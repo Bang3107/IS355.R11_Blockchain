@@ -32,19 +32,17 @@ uvicorn app.main:app --reload
 | GET | `/api/health` | Cấu hình, chainId, địa chỉ hợp đồng, kết nối RPC | ✅ |
 | POST | `/api/ipfs/file` | Upload file bằng / bảng điểm đã mã hóa (multipart `file`, `name`) — tối đa `MAX_UPLOAD_MB` (413), chỉ PDF/PNG/JPG/octet-stream (415) | ✅ |
 | POST | `/api/ipfs/json` | Upload metadata JSON — **đã validate** theo [lược đồ chung](../shared/schemas/credential-metadata.schema.json) | ✅ |
-| GET | `/api/credentials/{credentialNo}/verify` | `verifyCredential()` + thông tin issuer | ⏳ TODO(vu) |
-| GET | `/api/holders/{address}/credentials` | Danh sách chứng chỉ của ví | ⏳ TODO(vu) |
-| GET | `/api/ownership?holder=0x…&tokenId=1` | `checkOwnership()` trên SBT | ⏳ TODO(vu) |
+| GET | `/api/credentials/{credentialNo}/verify` | `verifyCredential()` + thông tin issuer | ✅ |
+| GET | `/api/holders/{address}/credentials` | Danh sách chứng chỉ của ví | ✅ |
+| GET | `/api/ownership?holder=0x…&tokenId=1` | `checkOwnership()` trên SBT | ✅ |
 
 JSON trả về dùng **camelCase** (khớp TypeScript), định nghĩa ở [`app/schemas.py`](app/schemas.py).
 
 ## Kiểm thử
 
 ```bash
-pytest          # 9 passed, 3 skipped (đặc tả TODO trong tests/test_todo_specs.py)
+pytest          # unit test offline luôn chạy; test tích hợp thật (Pinata / node local) tự chạy khi đủ cấu hình
 ```
-
-Hiện thực xong phần của mình → xóa `@pytest.mark.skip` tương ứng và chạy lại tới khi xanh.
 
 ## CLI (Web3.py)
 
@@ -52,7 +50,7 @@ Hiện thực xong phần của mình → xóa `@pytest.mark.skip` tương ứng
 python -m scripts.verify_cli UIT-2026-HTTT-000001 --holder 0x90F7... --cccd 079205001234 --salt 0x1111...
 ```
 
-⏳ TODO(vu) — minh họa nhà tuyển dụng kiểm tra tự động hàng loạt (exit code 0 = hợp lệ).
+✅ Xác thực trực tiếp trên blockchain qua Web3.py (kiểm tra trạng thái, `checkOwnership`, đối chiếu hash CCCD/GPA; exit code `0` nếu hợp lệ, `1` nếu không).
 
 ## Cấu trúc
 
@@ -66,11 +64,11 @@ app/
 │   ├── ipfs.py             # /api/ipfs/*
 │   └── credentials.py      # /api/credentials, /api/holders, /api/ownership
 └── services/
-    ├── chain.py            # ✅ get_web3/get_registry/get_sbt · ⏳ TODO(vu) nghiệp vụ
-    ├── hashing.py          # ⏳ TODO(vu) lược đồ băm CCCD/GPA bằng Python
+    ├── chain.py            # ✅ verify_credential, list_holder_credentials, check_ownership (Web3.py)
+    ├── hashing.py          # ✅ lược đồ băm CCCD/GPA bằng Python (solidity_keccak)
     ├── metadata.py         # ✅ validate metadata theo JSON Schema
     └── pinata.py           # ✅ upload Pinata (network=public), lỗi Pinata → 502/504
-scripts/verify_cli.py       # ⏳ TODO(vu)
+scripts/verify_cli.py       # ✅ CLI xác thực bằng Web3.py
 tests/                      # pytest
 ```
 

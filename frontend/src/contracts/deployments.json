@@ -4,5 +4,11 @@
     "startBlock": 1,
     "CredentialRegistry": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
     "CredentialSBT": "0x5FbDB2315678afecb367f032d93F642f64180aa3"
+  },
+  "11155111": {
+    "network": "sepolia",
+    "startBlock": 12148221,
+    "CredentialRegistry": "0xc71Dc18Ee6c77384cBbfd7Cf77A8554803FAeA72",
+    "CredentialSBT": "0x569A64b4C0dbCab8BC229eF25BCfeF869Ea40B11"
   }
 }

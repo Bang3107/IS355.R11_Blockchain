@@ -614,3 +614,46 @@ table.data tr.inactive strong {
   color: var(--muted);
   overflow-wrap: anywhere;
 }
+
+/* ── Kiểm tra SBT & Hướng dẫn MetaMask (SbtOwnershipCheck, ImportSbtGuide — Vũ) ── */
+.input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.input {
+  flex: 1 1 280px;
+  font: inherit;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.btn.secondary {
+  background: var(--bg);
+  color: var(--text);
+  border-color: var(--border);
+  padding: 4px 10px;
+  font-size: 0.85rem;
+}
+
+.inline-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.guide-steps {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  color: var(--muted);
+}
+
+.guide-steps li + li {
+  margin-top: 4px;
+}
