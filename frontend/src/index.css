@@ -657,3 +657,150 @@ table.data tr.inactive strong {
 .guide-steps li + li {
   margin-top: 4px;
 }
+
+/* ── Verifier Tool (Hương) ── */
+.field-label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.verifier-search .input {
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+}
+
+.notice.error {
+  border-color: var(--error);
+  background: var(--error-bg);
+  color: var(--error);
+}
+
+.notice p {
+  margin: 0 0 8px;
+}
+
+.verdict {
+  border-width: 2px;
+  border-left-width: 8px;
+}
+
+.verdict p {
+  margin: 4px 0;
+}
+
+.verdict.ok {
+  border-color: var(--ok);
+  background: var(--ok-bg);
+}
+
+.verdict.warn {
+  border-color: var(--warn);
+  background: var(--warn-bg);
+}
+
+.verdict.error {
+  border-color: var(--error);
+  background: var(--error-bg);
+}
+
+.verdict.loading {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.verdict-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.verdict-title {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+}
+
+.verdict-icon {
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+}
+
+.verdict.ok .verdict-title {
+  color: var(--ok);
+}
+
+.verdict.warn .verdict-title {
+  color: var(--warn);
+}
+
+.verdict.error .verdict-title {
+  color: var(--error);
+}
+
+.verdict-subject {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+/* Số hiệu chỉ xuống dòng ở dấu gạch nối, không cắt giữa chữ số */
+.verdict-subject code {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.verdict-meta {
+  margin-top: 10px !important;
+  opacity: 0.85;
+}
+
+.qr-scanner {
+  margin-top: 12px;
+}
+
+.qr-viewport {
+  width: 100%;
+  max-width: 420px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #000;
+}
+
+.qr-viewport:empty {
+  display: none;
+}
+
+.qr-viewport video {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+}
+
+.qr-scanner label.btn {
+  display: inline-block;
+}
+
+@media (max-width: 600px) {
+  .verifier-search .input-row .btn {
+    flex: 1 1 auto;
+  }
+
+  .verifier-search .input {
+    flex-basis: 100%;
+  }
+
+  .verdict-title {
+    font-size: 1.9rem;
+  }
+
+  .qr-viewport {
+    max-width: none;
+  }
+}
