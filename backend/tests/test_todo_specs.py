@@ -1,11 +1,10 @@
-"""Đặc tả cho phần còn TODO — đang skip. Người phụ trách hiện thực xong thì xóa dòng @pytest.mark.skip."""
+"""Đặc tả test cho các phần nghiệp vụ — hash vector luôn chạy, test tích hợp thật tự chạy khi đủ môi trường."""
 
 import pytest
 
 SALT = "0x" + "11" * 32
 
 
-@pytest.mark.skip(reason="TODO(vu): hiện thực app/services/hashing.py rồi bỏ skip")
 def test_personal_data_hash_matches_contract_vectors():
     from app.services.hashing import personal_data_hash
 
@@ -17,7 +16,22 @@ def test_personal_data_hash_matches_contract_vectors():
     )
 
 
-@pytest.mark.skip(reason="TODO(vu): cần `npm run node` + `deploy:local` + `seed:local`, hiện thực app/services/chain.py")
+def _has_seeded_local_node() -> bool:
+    from app.services.chain import get_registry, get_web3
+
+    try:
+        w3 = get_web3()
+        if not w3.is_connected():
+            return False
+        return bool(get_registry().functions.isCredentialNoUsed("UIT-2026-HTTT-000001").call())
+    except Exception:
+        return False
+
+
+@pytest.mark.skipif(
+    not _has_seeded_local_node(),
+    reason="Cần `npm run node` + `deploy:local` + `seed:local` đang chạy (CI không bật node)",
+)
 def test_verify_seeded_credential_via_api(client):
     res = client.get("/api/credentials/UIT-2026-HTTT-000001/verify")
 
