@@ -45,15 +45,17 @@ Vì `C_xac_thuc ≈ 0`, chi phí VeriCred gần như **không tăng theo N**, c�
 
 ## 3. Chi phí on-chain đo được
 
-Đo bằng `npm run test:gas` (Hardhat EDR, optimizer 200 runs). Tuần 4, Vũ thay bằng `gasUsed` thật từ receipt trên Sepolia.
+Số liệu local đo bằng `npm run test:gas` (Hardhat EDR, `cancun`, optimizer 200 runs); số liệu thực tế lấy từ `gasUsed` trong transaction receipt trên **Sepolia** (`chainId 11155111`, deploy ngày 16/11/2026 & seed ngày 18/11/2026):
 
-| Thao tác | Ai trả | Gas |
-| --- | --- | ---: |
-| Deploy 2 hợp đồng + cấp quyền | Đơn vị vận hành (1 lần) | ≈ 3.733.000 |
-| `addIssuer` | Đơn vị vận hành (mỗi trường/công ty) | ≈ 170.000 |
-| `issueCredential` (gồm mint SBT) | Trường / công ty | ≈ 725.000 |
-| `revokeCredential` | Trường / công ty | ≈ 74.000 – 119.000 |
-| `verifyCredential`, `checkOwnership` | Nhà tuyển dụng | **0** |
+| Thao tác | Ai trả | Gas (Hardhat local) | Gas thực tế (Sepolia receipt) | Phí thực tế (Sepolia ETH) |
+| --- | --- | ---: | ---: | ---: |
+| Deploy 2 hợp đồng + cấp `MINTER_ROLE` | Đơn vị vận hành (1 lần) | ≈ 3.733.000 | **25.775.691** (`9.632.897` + `16.009.284` + `133.510`) | 0,025775691 (ở 1,0 gwei) |
+| `addIssuer` | Đơn vị vận hành (mỗi trường/công ty) | ≈ 170.000 | **910.634** | 0,000009106 (ở 0,01 gwei) |
+| `issueCredential` (gồm mint SBT) | Trường / công ty | ≈ 725.000 | **2.529.463 – 3.029.385** (`Certificate` / `Degree`) | 0,002529 – 0,003029 (ở 1,0 gwei) |
+| `revokeCredential` | Trường / công ty | ≈ 74.000 – 119.000 | **576.033** | 0,000576033 (ở 1,0 gwei) |
+| `verifyCredential`, `checkOwnership` | Nhà tuyển dụng | **0** | **0** (`eth_call`) | **0** |
+
+> Ghi chú: `gasUsed` trên Sepolia cao hơn mô phỏng Hardhat `cancun` cục bộ do biểu phí gas của mạng Sepolia thực tế đối với việc khởi tạo contract và ghi nhiều storage slot mới (SSTORE/create), trong khi truy vấn xác thực (`verifyCredential`, `checkOwnership`) vẫn hoàn toàn miễn phí (`0 gas`). Các giao dịch đối chiếu trên Sepolia Etherscan: deploy SBT [`0x0157…10a`](https://sepolia.etherscan.io/tx/0x0157bfcf3bd1fa9a197c6d326f092eb4887073e73bd9522150be7ab42e1aa10a), deploy Registry [`0xc381…0f4`](https://sepolia.etherscan.io/tx/0xc381431a6573c278305564bfe8bb37db326b4965e068ee74f2591d69e36580f4), `grantRole` [`0xd652…c8e`](https://sepolia.etherscan.io/tx/0xd652718f3b68c576a35fe644d199fed3f045d31f7d13a681c3881cde369e3c8e), `addIssuer` [`0x9b62…c19`](https://sepolia.etherscan.io/tx/0x9b62f17090826e737910b9ac26e66e355754d2840ed6a728b40ce93c7a6e6c19), `issueCredential` [`0xe56b…d62`](https://sepolia.etherscan.io/tx/0xe56b5c6973cfd21717268d90e9a85ef63382d1f0c0a8992abe03cdf77e98cd62), `revokeCredential` [`0xcf30…63b`](https://sepolia.etherscan.io/tx/0xcf30af932565d4353e7ab357e460aed965a2b0a458cdf4b23b320059e4d0663b).
 
 Quy đổi minh họa cho **một lần phát hành** (725.000 gas) — *giả định 1 ETH = 3.000 USD*, thay bằng số thực khi viết báo cáo:
 
@@ -95,7 +97,7 @@ Công thức: `phí (ETH) = gas × giá_gas (gwei) × 10⁻⁹`. Nhận xét c�
 
 ## 7. Việc cần làm cho Chương 6 (tuần 5)
 
-- [ ] Gas thực tế từ receipt giao dịch trên Sepolia (Vũ — việc TV-7).
+- [x] Gas thực tế từ receipt giao dịch trên Sepolia (Vũ — việc TV-7).
 - [ ] Giá gas mainnet & L2 và giá ETH tại ngày viết (Etherscan Gas Tracker, trình duyệt khối của L2, CoinGecko) — ghi ngày truy cập.
 - [ ] Mức phí chứng thực bản sao hiện hành theo văn bản của Bộ Tài chính về phí chứng thực (VD Thông tư 226/2016/TT-BTC — kiểm tra còn hiệu lực).
 - [ ] Thời gian xác minh văn bằng thực tế: hỏi phòng Đào tạo / phòng nhân sự quen biết, hoặc khảo sát nhanh 5–10 người đã đi làm; ghi rõ cách thu thập.
