@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from "react-router";
 
 import { CHAIN } from "../config";
+import WalletButton from "./WalletButton";
 
 const NAV_ITEMS = [
   { to: "/", label: "Trang chủ", end: true },
@@ -27,7 +28,7 @@ export default function Layout() {
         <span className="chain-pill" title={`chainId ${CHAIN.chainId}`}>
           {CHAIN.name}
         </span>
-        {/* TODO(huong): nút "Kết nối ví" + địa chỉ rút gọn, dùng useWallet() trong lib/wallet.ts */}
+        <WalletButton />
       </header>
       <main className="app-main">
         <Outlet />
