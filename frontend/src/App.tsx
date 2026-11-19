@@ -9,12 +9,21 @@ import VerifierPage from "./pages/VerifierPage";
 
 function NotFoundPage() {
   return (
-    <>
-      <h1>Không tìm thấy trang</h1>
-      <p>
-        <Link to="/">Về trang chủ</Link>
+    <section className="not-found">
+      <p className="not-found-code" aria-hidden="true">
+        404
       </p>
-    </>
+      <h1>Không tìm thấy trang</h1>
+      <p className="lead">Đường dẫn không tồn tại hoặc đã bị đổi. Kiểm tra lại địa chỉ, hoặc quay về trang chủ.</p>
+      <div className="actions">
+        <Link to="/" className="btn">
+          Về trang chủ
+        </Link>
+        <Link to="/verify" className="btn btn-outline">
+          Xác thực chứng chỉ
+        </Link>
+      </div>
+    </section>
   );
 }
 

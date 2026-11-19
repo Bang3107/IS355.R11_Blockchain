@@ -5,6 +5,13 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>VeriCred — Xác thực bằng cấp trên Blockchain</title>
+    <script>
+      // Chế độ sáng/tối đã chọn (lib/theme.ts) — áp dụng trước khi vẽ để không nháy màu
+      try {
+        var t = localStorage.getItem("vericred-theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
