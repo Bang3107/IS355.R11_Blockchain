@@ -61,7 +61,7 @@ export function generateSalt(): string {
  */
 export function hashPersonalField(salt: string, label: PersonalFieldLabel, value: string): string {
   if (!/^0x[0-9a-fA-F]{64}$/.test(salt)) {
-    throw new Error("Salt phải là 32 byte dạng hex 0x…");
+    throw new Error("Salt không hợp lệ (phải là 32 byte dạng hex 0x…)");
   }
   return solidityPackedKeccak256(["bytes32", "string"], [salt, `${label}:${value}`]);
 }
@@ -73,6 +73,55 @@ export function hashPersonalField(salt: string, label: PersonalFieldLabel, value
 export function matchesPersonalHash(salt: string, label: PersonalFieldLabel, value: string, onChainHash: string): boolean {
   const normalized = label === "CCCD" ? normalizeCitizenId(value) : value.trim();
   return hashesEqual(hashPersonalField(salt, label, normalized), onChainHash);
+}
+
+/** Salt hợp lệ: 32 byte dạng hex 0x… */
+export function isValidSalt(salt: string): boolean {
+  return /^0x[0-9a-fA-F]{64}$/.test(salt.trim());
+}
+
+/**
+ * Đọc GPA người dùng gõ ("3.45", "3,45", "3.45/4") → số. Trả null nếu không phải số.
+ * Phần "/thang điểm" (nếu có) bị bỏ qua — thang điểm chọn riêng.
+ */
+export function parseGpaInput(raw: string): number | null {
+  const text = raw.trim().split("/")[0].trim().replace(",", ".");
+  if (!/^\d+(\.\d+)?$/.test(text)) return null;
+  return Number(text);
+}
+
+/** match: khớp · mismatch: không khớp · not-applicable: chứng chỉ không lưu trường này (hash = 0x00…00) */
+export type PersonalFieldResult = "match" | "mismatch" | "not-applicable";
+
+export interface PersonalDataResult {
+  /** null = người dùng không nhập CCCD */
+  cccd: PersonalFieldResult | null;
+  /** null = người dùng không nhập GPA */
+  gpa: PersonalFieldResult | null;
+}
+
+const ZERO_HASH = "0x" + "0".repeat(64);
+
+/**
+ * Đối chiếu CCCD/GPA ứng viên khai với hash on-chain (Verifier, link có salt #s=…).
+ * Chạy hoàn toàn trên trình duyệt — CCCD/GPA không gửi đi đâu.
+ * Ném lỗi tiếng Việt nếu salt / CCCD / GPA sai định dạng.
+ */
+export function checkPersonalData(
+  salt: string,
+  onChain: { citizenIdHash: string; gpaHash: string },
+  input: { citizenId?: string | null; gpa?: { value: number; scale: 4 | 10 } | null },
+): PersonalDataResult {
+  if (!isValidSalt(salt)) throw new Error("Salt không hợp lệ (phải là 32 byte dạng hex 0x…)");
+  const s = salt.trim();
+
+  const compare = (label: PersonalFieldLabel, value: string, hash: string): PersonalFieldResult =>
+    hashesEqual(hash, ZERO_HASH) ? "not-applicable" : hashesEqual(hashPersonalField(s, label, value), hash) ? "match" : "mismatch";
+
+  return {
+    cccd: input.citizenId?.trim() ? compare("CCCD", normalizeCitizenId(input.citizenId), onChain.citizenIdHash) : null,
+    gpa: input.gpa ? compare("GPA", formatGpa(input.gpa.value, input.gpa.scale), onChain.gpaHash) : null,
+  };
 }
 
 /**

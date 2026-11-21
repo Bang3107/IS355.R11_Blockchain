@@ -40,7 +40,7 @@ src/
 │   ├── issuance.ts         # ✅ prepareIssuance(): băm → mã hóa → upload IPFS → IssueRequest + gói bí mật
 │   ├── sbt.ts              # ✅ verifySbtOwnership(), buildSbtImportInfo(), watchSbtInMetaMask()
 │   └── todo.ts             # helper đánh dấu chức năng chưa làm
-├── components/             # Layout (menu), WalletProvider + WalletButton, TxStatus, TodoChecklist, DocumentIntegrityCheck, TranscriptViewer, SbtOwnershipCheck, ImportSbtGuide
+├── components/             # Layout (menu), WalletProvider + WalletButton, TxStatus, TodoChecklist, DocumentIntegrityCheck, TranscriptViewer, PersonalDataCheck, SbtOwnershipCheck, ImportSbtGuide
 └── pages/                  # Home ✅ · Admin ✅ · IssuerPortal ⏳ · Portfolio ⏳ · Verifier ⏳
 ```
 
