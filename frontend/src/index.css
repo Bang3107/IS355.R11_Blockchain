@@ -899,3 +899,116 @@ table.data tr.inactive strong {
 .not-found .btn {
   text-decoration: none;
 }
+
+/* ── Issuer Portal (PB-4 — Bằng) ── */
+fieldset.form {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form-section {
+  grid-column: 1 / -1;
+  margin: 6px 0 -4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.form-section:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.field-row {
+  display: flex;
+  gap: 8px;
+}
+
+.field .field-row select {
+  width: auto;
+  flex: none;
+}
+
+.steps {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.steps li::before {
+  content: "○";
+  display: inline-block;
+  width: 1.5em;
+}
+
+.steps li.done {
+  color: var(--ok);
+}
+
+.steps li.done::before {
+  content: "✓";
+}
+
+.steps li.current {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.steps li.current::before {
+  content: "➜";
+}
+
+a.btn {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.secret-bundle {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px dashed var(--warn);
+  border-radius: var(--radius);
+}
+
+.secret-bundle h4 {
+  margin: 0 0 6px;
+}
+
+.secret-bundle-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 24px;
+}
+
+.secret-qr {
+  padding: 8px;
+  border-radius: 8px;
+  background: #fff; /* QR luôn đen trên nền trắng để quét được cả ở giao diện tối */
+  line-height: 0;
+}
+
+.secret-bundle-info {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.confirm label {
+  justify-self: stretch;
+  text-align: left;
+}
+
+.confirm .input {
+  width: 100%;
+}

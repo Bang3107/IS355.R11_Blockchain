@@ -38,10 +38,11 @@ src/
 │   ├── ipfs.ts             # ✅ upload qua backend, tải theo CID, Retrieve + so SHA-256
 │   ├── metadata.ts         # ✅ dựng metadata JSON theo shared/schemas
 │   ├── issuance.ts         # ✅ prepareIssuance(): băm → mã hóa → upload IPFS → IssueRequest + gói bí mật
+│   ├── issuerPortal.ts     # ✅ form phát hành: kiểm tra dữ liệu, chuyển sang prepareIssuance(), credentialId từ event, gói bí mật
 │   ├── sbt.ts              # ✅ verifySbtOwnership(), buildSbtImportInfo(), watchSbtInMetaMask()
 │   └── todo.ts             # helper đánh dấu chức năng chưa làm
-├── components/             # Layout (menu), WalletProvider + WalletButton, TxStatus, TodoChecklist, DocumentIntegrityCheck, TranscriptViewer, SbtOwnershipCheck, ImportSbtGuide
-└── pages/                  # Home ✅ · Admin ✅ · IssuerPortal ⏳ · Portfolio ⏳ · Verifier ⏳
+├── components/             # Layout (menu), WalletProvider + WalletButton, TxStatus, AddressLink, SecretBundlePanel (QR + JSON gói bí mật), TodoChecklist, DocumentIntegrityCheck, TranscriptViewer, SbtOwnershipCheck, ImportSbtGuide
+└── pages/                  # Home ✅ · Admin ✅ · IssuerPortal ✅ · Portfolio ⏳ · Verifier ⏳
 ```
 
 Mỗi trang đang hiển thị danh sách việc cần làm kèm người phụ trách — xóa `<TodoChecklist>` khi trang hoàn thiện. Tìm mọi việc còn lại: tìm `TODO(` trong VS Code.
