@@ -10,6 +10,7 @@
 | 06 | [Kịch bản demo](06-kich-ban-demo.md) | 18 cảnh demo phủ cả 4 tiêu chí, câu hỏi thường gặp | Thuyết trình, video |
 | 07 | [Phân tích chi phí](07-phan-tich-chi-phi.md) | Mô hình chi phí & thời gian so với background check truyền thống | Chương 6 |
 | 08 | [Đề cương báo cáo](08-de-cuong-bao-cao.md) | Chương mục, người viết, số trang | Báo cáo |
+| 09 | [Lộ trình hoàn thành](09-lo-trinh-hoan-thanh.md) | Đối chiếu rubric của giảng viên, việc từng người, quy chuẩn báo cáo/slide/video, lịch 22/11 → 29/11 | Cả nhóm — **đọc từ 22/11** |
 
 Tài liệu từng phần mã nguồn: [blockchain/](../blockchain/README.md) · [frontend/](../frontend/README.md) · [backend/](../backend/README.md) · [shared/](../shared/README.md) · Quy ước nhóm: [CONTRIBUTING.md](../CONTRIBUTING.md).
 

@@ -173,20 +173,23 @@ Trang chủ frontend có mục **Trạng thái cấu hình** — hiện “OK �
 | [06 · Kịch bản demo](docs/06-kich-ban-demo.md) | Kịch bản trình diễn 10 phút |
 | [07 · Phân tích chi phí](docs/07-phan-tich-chi-phi.md) | So sánh với background check truyền thống |
 | [08 · Đề cương báo cáo](docs/08-de-cuong-bao-cao.md) | Chương mục & người phụ trách |
+| [09 · Lộ trình hoàn thành](docs/09-lo-trinh-hoan-thanh.md) | Đối chiếu rubric, việc từng người, lịch 22/11 → 29/11 |
 
 <a name="tiendo"></a>
 #### 🗓️ Tiến độ
 
-*Cập nhật 18/11/2026* · ✅ xong · 🟡 đang làm · 🔴 trễ hạn · ⏳ chưa tới hạn · Kế hoạch chi tiết: [docs/05](docs/05-ke-hoach-trien-khai.md)
+*Cập nhật 21/11/2026* · ✅ xong · 🟡 đang làm · 🔴 trễ hạn · ⏳ chưa tới hạn · Kế hoạch chi tiết: [docs/05](docs/05-ke-hoach-trien-khai.md)
 
 | Mốc | Hạn | Nội dung | Trạng thái | Ghi chú |
 | --- | --- | --- | :---: | --- |
 | M0 | 19/10/2026 | Khung dự án, smart contract hoàn chỉnh (32 test, coverage 100%), tài liệu | ✅ | |
-| M1 | 25/10/2026 | Môi trường 4 thành viên, contract trên Sepolia, kết nối ví, upload IPFS | 🟡 | Sepolia ✅ ([#4](https://github.com/Bang3107/IS355.R11_Blockchain/pull/4)) · upload IPFS ✅ ([#1](https://github.com/Bang3107/IS355.R11_Blockchain/pull/1)) · kết nối ví chờ review ([#2](https://github.com/Bang3107/IS355.R11_Blockchain/pull/2)) |
-| M2 | 08/11/2026 | MVP end-to-end trên local | 🔴 | Còn Issuer Portal (form + phát hành), User Portfolio, Verifier Tool |
-| M3 | 15/11/2026 | Chạy trên Sepolia, feature freeze | 🔴 | Sau M2; còn seed dữ liệu demo và chạy test case E2E trên Sepolia |
-| M4 | 22/11/2026 | Bản nháp báo cáo + video demo | ⏳ | |
-| M5 | 29/11/2026 | Nộp bài | ⏳ | |
+| M1 | 25/10/2026 | Môi trường 4 thành viên, contract trên Sepolia, kết nối ví, upload IPFS | ✅ | Xong 18/11: Sepolia ([#4](https://github.com/Bang3107/IS355.R11_Blockchain/pull/4)) · upload IPFS ([#1](https://github.com/Bang3107/IS355.R11_Blockchain/pull/1)) · kết nối ví ([#2](https://github.com/Bang3107/IS355.R11_Blockchain/pull/2)) |
+| M2 | 08/11/2026 | MVP end-to-end trên local | 🔴 | Verifier Tool ✅ ([#7](https://github.com/Bang3107/IS355.R11_Blockchain/pull/7)) · Issuer Portal chờ review ([#9](https://github.com/Bang3107/IS355.R11_Blockchain/pull/9)) · còn User Portfolio |
+| M3 | 15/11/2026 | Chạy trên Sepolia, feature freeze | 🔴 | Seed dữ liệu demo + gas thực tế trên Sepolia ✅ ([#6](https://github.com/Bang3107/IS355.R11_Blockchain/pull/6), [#8](https://github.com/Bang3107/IS355.R11_Blockchain/pull/8)) · Verifier đã chạy trên Sepolia · còn Issuer Portal, Portfolio và bộ test case E2E trên Sepolia |
+| M4 | 22/11/2026 | Bản nháp báo cáo + video demo | 🟡 | Số liệu gas Sepolia thật đã vào [docs/07](docs/07-phan-tich-chi-phi.md) ([#6](https://github.com/Bang3107/IS355.R11_Blockchain/pull/6)) · theo lộ trình mới: chương, slide, video của từng người xong 26/11 |
+| M5 | 29/11/2026 | Nộp bài | ⏳ | Tổng duyệt 28/11, nộp 29/11 |
+
+**Lộ trình mới từ 22/11** (đối chiếu rubric của giảng viên, việc từng người, hạn chót): [docs/09](docs/09-lo-trinh-hoan-thanh.md).
 
 **Hợp đồng trên Sepolia** (deploy & verify 16/11/2026): `CredentialRegistry` [`0xc71D…eA72`](https://sepolia.etherscan.io/address/0xc71Dc18Ee6c77384cBbfd7Cf77A8554803FAeA72#code) · `CredentialSBT` [`0x569A…0B11`](https://sepolia.etherscan.io/address/0x569A64b4C0dbCab8BC229eF25BCfeF869Ea40B11#code)
 
@@ -194,9 +197,9 @@ Trang chủ frontend có mục **Trạng thái cấu hình** — hiện “OK �
 
 | Thành viên | Đã vào `main` | Chờ review | Việc tiếp theo |
 | --- | --- | --- | --- |
-| Phạm Bằng · TC1 | Smart contract + test, CI, khung frontend/backend, tài liệu | [#2](https://github.com/Bang3107/IS355.R11_Blockchain/pull/2): kết nối ví MetaMask (LH-2) + trang Quản trị (PB-5) | Tích hợp phát hành (PB-4), E2E + bộ test case (PB-6, PB-7), báo cáo |
-| Thái Văn Vũ · TC4 | [#4](https://github.com/Bang3107/IS355.R11_Blockchain/pull/4): deploy + verify Sepolia (TV-3), API + CLI Web3.py (TV-4, TV-5), kiểm tra sở hữu SBT + thêm NFT vào MetaMask (TV-6) | — | Seed dữ liệu demo + đo gas/phí thực tế trên Sepolia (TV-7), chương 5 (TV-8) |
-| Nguyễn Lan Hương · TC2 | — | — | Issuer Portal (LH-3, LH-4), User Portfolio (LH-5), Verifier Tool (LH-6), hoàn thiện UI (LH-7) |
-| Nguyễn Gia Bảo · TC3 | [#1](https://github.com/Bang3107/IS355.R11_Blockchain/pull/1): upload Pinata (GB-2), băm/mã hóa (GB-3), IPFS + metadata (GB-4), Retrieve + kiểm tra toàn vẹn (GB-5) | — | Rà soát riêng tư + deploy online (GB-6), chương 6 (GB-7) |
+| Phạm Bằng · TC1 | Smart contract + test, CI, khung frontend/backend, tài liệu · [#2](https://github.com/Bang3107/IS355.R11_Blockchain/pull/2): kết nối ví MetaMask (LH-2) + trang Quản trị (PB-5) | [#9](https://github.com/Bang3107/IS355.R11_Blockchain/pull/9): Issuer Portal — phát hành, gói bí mật QR/JSON, thu hồi (PB-4, gồm LH-3, LH-4); CI xanh, chờ duyệt + thử trên Sepolia | Merge #9, định danh ví demo trên Sepolia · bộ test case trên Sepolia · chương 1, 2.1, 3.1, 3.2, 4.1, 5.3, 7 · ghép báo cáo, nộp |
+| Thái Văn Vũ · TC4 | [#4](https://github.com/Bang3107/IS355.R11_Blockchain/pull/4): deploy + verify Sepolia (TV-3), API + CLI Web3.py (TV-4, TV-5), kiểm tra sở hữu SBT + thêm NFT vào MetaMask (TV-6) · [#6](https://github.com/Bang3107/IS355.R11_Blockchain/pull/6), [#8](https://github.com/Bang3107/IS355.R11_Blockchain/pull/8): seed dữ liệu demo + gas/phí thực tế trên Sepolia (TV-7), cấp quyền quản trị trên Sepolia | — | Ví demo đủ ETH · minh chứng SBT trên Sepolia · chương 6 chi phí · chương 2.3, 4.4, 4.5, 5.1, 5.2 |
+| Nguyễn Lan Hương · TC2 | [#7](https://github.com/Bang3107/IS355.R11_Blockchain/pull/7): Verifier Tool — nhập/quét QR, 4 trạng thái, thông tin đơn vị cấp (LH-6), nút sáng/tối, trang 404 | — | User Portfolio + `lib/share.ts` (LH-5) · đối chiếu CCCD/GPA trong Verifier · hoàn thiện UI (LH-7) · chương 2.4, 3.4, 4.2 |
+| Nguyễn Gia Bảo · TC3 | [#1](https://github.com/Bang3107/IS355.R11_Blockchain/pull/1): upload Pinata (GB-2), băm/mã hóa (GB-3), IPFS + metadata (GB-4), Retrieve + kiểm tra toàn vẹn (GB-5) | — | Deploy online (frontend + backend) · RBAC cho upload IPFS · file mẫu demo · rà soát riêng tư (GB-6) · chương 2.2, 3.3, 4.3, 5.4 |
 
-Component đã xong, chờ gắn vào trang Verifier / Portfolio: `SbtOwnershipCheck`, `ImportSbtGuide` (Vũ) · `DocumentIntegrityCheck`, `TranscriptViewer` (Bảo).
+Component đã gắn vào Verifier ([#7](https://github.com/Bang3107/IS355.R11_Blockchain/pull/7)): `SbtOwnershipCheck` (Vũ), `DocumentIntegrityCheck`, `TranscriptViewer` (Bảo) · chờ gắn vào Portfolio: `ImportSbtGuide` (Vũ), `TranscriptViewer` (Bảo). Còn `TODO(huong)`: `lib/share.ts` (Verifier chưa tự điền số hiệu từ link/QR chia sẻ) và chỗ gắn component đối chiếu CCCD/GPA trong `VerifierPage`.
