@@ -257,13 +257,18 @@ const sample2Title = "Chứng chỉ Blockchain Cơ bản (Mẫu thu hồi)";
 const pdf1 = buildSamplePdf(sample1No, "Ky su He thong thong tin", studentAddress);
 const pdf2 = buildSamplePdf(sample2No, "Chung chi Blockchain Co ban (Revoked)", studentAddress);
 
+let id1: bigint = await registry.getCredentialIdByNo(sample1No);
+let id2: bigint = await registry.getCredentialIdByNo(sample2No);
+const needSample1 = id1 === 0n;
+const needSample2 = id2 === 0n;
+
 let imageCid = process.env.SEED_IMAGE_CID?.trim() || "";
 let doc1Cid = process.env.SEED_DOC_CID?.trim() || FALLBACK_CID;
 let meta1Cid = process.env.SEED_METADATA_CID?.trim() || FALLBACK_CID;
 let doc2Cid = FALLBACK_CID;
 let meta2Cid = FALLBACK_CID;
 
-if (pinataJwt && (!process.env.SEED_METADATA_CID || !imageCid)) {
+if ((needSample1 || needSample2) && pinataJwt && (!process.env.SEED_METADATA_CID || !imageCid)) {
   console.log("\n📤 Đang upload ảnh huy hiệu + PDF mẫu + metadata JSON lên Pinata IPFS...");
   const badgePng = buildBadgePng();
   imageCid = await uploadToPinata(pinataJwt, badgePng, "vericred-sbt-badge.png", "image/png");
@@ -371,13 +376,15 @@ if (pinataJwt && (!process.env.SEED_METADATA_CID || !imageCid)) {
     "application/json",
   );
   console.log(`✔ Pinata IPFS ready: image=${imageCid}, meta1=${meta1Cid}, meta2=${meta2Cid}\n`);
+} else if (!needSample1 && !needSample2) {
+  console.log("• Cả 2 chứng chỉ mẫu đã tồn tại trên Sepolia — bỏ qua upload Pinata trùng lặp.\n");
 } else {
   console.log("ℹ Không tìm thấy PINATA_JWT — dùng CID giữ chỗ (MetaMask sẽ không tải được ảnh thật).\n");
 }
 
 // 4. Phát hành chứng chỉ #1 (Valid) và chứng chỉ #2 (Issue → Revoke để lấy đủ gas thật)
-if (await registry.isCredentialNoUsed(sample1No)) {
-  console.log(`• Đã tồn tại: ${sample1No}`);
+if (!needSample1) {
+  console.log(`• Đã tồn tại: ${sample1No} (id=${id1})`);
 } else {
   await trackTx(`issueCredential(${sample1No})`, registry.issueCredential({
     holder: studentAddress,
@@ -392,9 +399,9 @@ if (await registry.isCredentialNoUsed(sample1No)) {
     metadataCID: meta1Cid,
     expiresAt: 0n,
   }));
+  id1 = await registry.getCredentialIdByNo(sample1No);
 }
 
-let id2: bigint = await registry.getCredentialIdByNo(sample2No);
 if (id2 === 0n) {
   await trackTx(`issueCredential(${sample2No})`, registry.issueCredential({
     holder: studentAddress,
@@ -424,7 +431,7 @@ if (cred2.revoked) {
   );
 }
 
-const id1 = await registry.getCredentialIdByNo(sample1No);
+const cred1 = await registry.getCredential(id1);
 const balanceAfter = await ethers.provider.getBalance(deployer.address);
 
 console.log("\n══════════════════ TỔNG KẾT GAS SEPOLIA ══════════════════");
@@ -442,5 +449,5 @@ Thông tin test MetaMask & Verifier (Sepolia):
   Ví holder       : ${studentAddress}
   CCCD / GPA      : ${SAMPLE_CCCD} / ${SAMPLE_GPA}
   Salt            : ${SAMPLE_SALT}
-  metadataCID #1  : ${meta1Cid}
+  metadataCID #1  : ${cred1.metadataCID}
 `);
