@@ -73,6 +73,19 @@ Vai trò các ví mẫu (private key in ra ở terminal 1 khi chạy `npm run no
    ```
 5. Commit các file địa chỉ mới: `blockchain/deployments/sepolia.json`, `frontend/src/contracts/deployments.json`, `backend/app/contracts/deployments.json` (mục `11155111`).
 
+## Kiểm thử trên testnet (`npm run e2e:sepolia`)
+
+Minh chứng “triển khai và kiểm thử thành công trên testnet” của rubric tiêu chí 1. Script `scripts/e2e-testnet.ts` chạy 29–31 test case trên hợp đồng **đã deploy**: thêm, gỡ đơn vị phát hành, phát hành, xác thực, thu hồi, Soulbound Token và mọi ràng buộc (sai quyền, trùng số hiệu, sai loại, hết hạn, thiếu trường bắt buộc). Kết quả ghi vào [`docs/10-test-case-e2e.md`](../docs/10-test-case-e2e.md), mỗi giao dịch có link Etherscan.
+
+- Cần ví có `DEFAULT_ADMIN_ROLE`, khai báo giống bước deploy (keystore hoặc `.env`), còn ít nhất 0,003 Sepolia ETH.
+- Chỉ gửi 4–6 giao dịch, khoảng 1 triệu gas. Các ca bị chặn mô phỏng bằng `eth_call` từ ví ngẫu nhiên nên không tốn gas.
+- Dữ liệu thử nghiệm gắn nhãn “[Kiểm thử E2E]”, số hiệu `E2E-…`. Chứng chỉ thử bị thu hồi và doanh nghiệp thử bị gỡ quyền ngay trong bộ test.
+- Nên thử trước trên local: `npm run node`, sau đó `npm run deploy:local` và `npm run e2e:local` (kết quả ghi ra thư mục tạm).
+
+```bash
+npm run e2e:sepolia   # rồi commit docs/10-test-case-e2e.md
+```
+
 ## Script
 
 | Lệnh | Mô tả |
@@ -82,6 +95,7 @@ Vai trò các ví mẫu (private key in ra ở terminal 1 khi chạy `npm run no
 | `npm run deploy:local` / `deploy:sepolia` | Deploy + cấp `MINTER_ROLE` + xuất ABI & địa chỉ |
 | `npm run seed:local` / `seed:sepolia` | Dữ liệu mẫu trên node local / Sepolia (tự upload IPFS nếu có `PINATA_JWT`) |
 | `npm run verify:sepolia` | Verify mã nguồn trên Etherscan (đọc `deployments/sepolia.json`) |
+| `npm run e2e:local` / `e2e:sepolia` | Bộ test case end-to-end trên hợp đồng đã deploy → `docs/10-test-case-e2e.md` (Sepolia) |
 
 Kết quả deploy được ghi vào:
 
