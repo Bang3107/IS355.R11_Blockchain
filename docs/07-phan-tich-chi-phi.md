@@ -57,23 +57,23 @@ Số liệu local đo bằng `npm run test:gas` (Hardhat EDR, `cancun`, optimize
 
 > Ghi chú: `gasUsed` trên Sepolia cao hơn mô phỏng Hardhat `cancun` cục bộ do biểu phí gas của mạng Sepolia thực tế đối với việc khởi tạo contract và ghi nhiều storage slot mới (SSTORE/create), trong khi truy vấn xác thực (`verifyCredential`, `checkOwnership`) vẫn hoàn toàn miễn phí (`0 gas`). Các giao dịch đối chiếu trên Sepolia Etherscan: deploy SBT [`0x0157…10a`](https://sepolia.etherscan.io/tx/0x0157bfcf3bd1fa9a197c6d326f092eb4887073e73bd9522150be7ab42e1aa10a), deploy Registry [`0xc381…0f4`](https://sepolia.etherscan.io/tx/0xc381431a6573c278305564bfe8bb37db326b4965e068ee74f2591d69e36580f4), `grantRole` [`0xd652…c8e`](https://sepolia.etherscan.io/tx/0xd652718f3b68c576a35fe644d199fed3f045d31f7d13a681c3881cde369e3c8e), `addIssuer` [`0x9b62…c19`](https://sepolia.etherscan.io/tx/0x9b62f17090826e737910b9ac26e66e355754d2840ed6a728b40ce93c7a6e6c19), `issueCredential` [`0xe56b…d62`](https://sepolia.etherscan.io/tx/0xe56b5c6973cfd21717268d90e9a85ef63382d1f0c0a8992abe03cdf77e98cd62), `revokeCredential` [`0xcf30…63b`](https://sepolia.etherscan.io/tx/0xcf30af932565d4353e7ab357e460aed965a2b0a458cdf4b23b320059e4d0663b).
 
-Quy đổi minh họa cho **một lần phát hành** (725.000 gas) — *giả định 1 ETH = 3.000 USD*, thay bằng số thực khi viết báo cáo:
+Quy đổi minh họa cho **một lần phát hành** (với số đo thận trọng trên Sepolia `3.029.385 gas` đã bật EIP-8037, và trong ngoặc là số đo `724.983 gas` ở EVM `cancun` cục bộ — theo đơn giá ngày 21–22/11/2026: **1 ETH = 1.701 USD**, **1 USD = 25.980 VNĐ** theo Vietcombank):
 
-| Mạng | Giá gas (*giả định*) | Phí (ETH) | Phí (USD, *giả định*) |
-| --- | ---: | ---: | ---: |
-| Ethereum mainnet, lúc thấp điểm | 1 gwei | 0,000725 | ≈ 2,2 |
-| Ethereum mainnet, lúc cao điểm | 10 gwei | 0,00725 | ≈ 21,8 |
-| Layer 2 (Base / Optimism / Arbitrum) | 0,01 gwei | 0,00000725 | ≈ 0,02 (+ phí dữ liệu L1, nhỏ) |
-| Sepolia (đồ án) | — | ETH thử nghiệm | 0 |
+| Mạng | Giá gas (nguồn 21–22/11/2026) | Phí ETH (`Sepolia` / `Cancun`) | Phí USD | Phí VNĐ |
+| --- | ---: | ---: | ---: | ---: |
+| Ethereum mainnet, trung bình | 0,142 gwei *(Etherscan)* | 0,00043017 *(0,00010295)* | 0,73 USD *(0,18 USD)* | ≈ 19.010 đ *(≈ 4.549 đ)* |
+| Ethereum mainnet, cao điểm | *10 gwei (giả định nghẽn)* | 0,03029385 *(0,00724983)* | 51,53 USD *(12,33 USD)* | ≈ 1.338.745 đ *(≈ 320.384 đ)* |
+| Layer 2 (Base) | 0,005 gwei *(BaseScan)* | 0,00001515 *(0,00000362)* | 0,026 USD *(0,006 USD)* | ≈ 669 đ *(≈ 160 đ)* |
+| Sepolia (đồ án) | 0,01 – 1,0 gwei | ETH thử nghiệm | 0 | 0 |
 
-Công thức: `phí (ETH) = gas × giá_gas (gwei) × 10⁻⁹`. Nhận xét cần đưa vào báo cáo: triển khai thực tế nên chọn **Layer 2** để chi phí phát hành chỉ vài cent, còn xác thực luôn miễn phí.
+Công thức: `phí (ETH) = gas × giá_gas (gwei) × 10⁻⁹`. Nguyên nhân `gasUsed` trên Sepolia cao hơn ~4–7 lần so với Hardhat `cancun` cục bộ là do Sepolia đã kích hoạt nâng cấp **Glamsterdam (EIP-8037 / EIP-8038)** từ ngày 06/10/2026 (tăng mạnh phí tạo mới state/storage slots trong khi thao tác sửa cờ sẵn có như `removeIssuer` chỉ tăng ~1,4 lần). Nhận xét trọng tâm: triển khai thực tế nên chọn **Layer 2** để chi phí phát hành chỉ **~669 đ** (< 1.000 đ/bằng), hòa vốn ngay tại **N = 1**, còn xác thực luôn miễn phí. Chi tiết hoàn chỉnh tại [docs/bao-cao/6-chi-phi-loi-ich.md](bao-cao/6-chi-phi-loi-ich.md).
 
 ## 4. So sánh thời gian
 
 | Bước | Truyền thống | VeriCred |
 | --- | --- | --- |
-| Ứng viên chuẩn bị bằng chứng | Đi chứng thực bản sao (*cần khảo sát*: nửa ngày?) | Gửi link/QR — vài giây |
-| Xác minh văn bằng với trường | *Cần khảo sát*: vài ngày – vài tuần, chỉ giờ hành chính | 1–3 giây, 24/7 |
+| Ứng viên chuẩn bị bằng chứng | Mang bản gốc đi chứng thực bản sao (vài giờ – nửa ngày) | Tạo link / QR chia sẻ từ Portfolio — vài giây |
+| Xác minh văn bằng với trường | **5 – 10 ngày làm việc** qua công văn (`ukh.edu.vn` / `uit.edu.vn`); **20 – 45 ngày** với bằng nước ngoài | 1–3 giây, 24/7 |
 | Xác minh kinh nghiệm làm việc | Phụ thuộc công ty cũ còn hoạt động & hợp tác | Như văn bằng |
 | Phát hiện bằng bị chỉnh sửa | Khó, cần chuyên môn | Tức thì: SHA-256 không khớp |
 | Kiểm tra hàng loạt (nhiều ứng viên) | Tuyến tính theo số hồ sơ | Tự động qua API / CLI Web3.py |
@@ -97,10 +97,10 @@ Công thức: `phí (ETH) = gas × giá_gas (gwei) × 10⁻⁹`. Nhận xét c�
 
 ## 7. Việc cần làm cho Chương 6 (tuần 5)
 
-- [x] Gas thực tế từ receipt giao dịch trên Sepolia (Vũ — việc TV-7).
-- [ ] Giá gas mainnet & L2 và giá ETH tại ngày viết (Etherscan Gas Tracker, trình duyệt khối của L2, CoinGecko) — ghi ngày truy cập.
-- [ ] Mức phí chứng thực bản sao hiện hành theo văn bản của Bộ Tài chính về phí chứng thực (VD Thông tư 226/2016/TT-BTC — kiểm tra còn hiệu lực).
-- [ ] Thời gian xác minh văn bằng thực tế: hỏi phòng Đào tạo / phòng nhân sự quen biết, hoặc khảo sát nhanh 5–10 người đã đi làm; ghi rõ cách thu thập.
-- [ ] Lương giờ tham khảo của nhân viên HR (báo cáo khảo sát lương có nguồn) để quy thời gian ra tiền.
-- [ ] Bảng giá lưu trữ Pinata.
-- [ ] Tính điểm hòa vốn theo N và vẽ biểu đồ chi phí tích lũy.
+- [x] Gas thực tế từ receipt giao dịch trên Sepolia + giải thích kỹ thuật chênh lệch EIP-8037 Glamsterdam (Vũ).
+- [x] Giá gas mainnet & L2 (Etherscan Gas Tracker, BaseScan) và giá ETH ngày 21–22/11/2026 + tỷ giá Vietcombank `25.980 VNĐ/USD`.
+- [x] Mức phí chứng thực bản sao hiện hành theo **Thông tư 226/2016/TT-BTC** và phí chuyển phát công văn xác minh của Phòng Đào tạo UIT (`20.000 đ/lần`).
+- [x] Thời gian xác minh văn bằng thực tế (`5–10 ngày làm việc` cho bằng ĐH trong nước, `20–45 ngày` với bằng nước ngoài qua Bộ GD&ĐT).
+- [x] Lương giờ tham khảo của nhân viên HR theo dữ liệu **TopCV Việt Nam** (`12,5 triệu/tháng` $\approx$ `71.023 đ/giờ`).
+- [x] Bảng giá lưu trữ Pinata (gói Free 1 GB & Picnic 20 USD/TB/tháng).
+- [x] Tính điểm hòa vốn theo `N` và vẽ biểu đồ chi phí tích lũy ([`6-chi-phi-loi-ich.md`](bao-cao/6-chi-phi-loi-ich.md) · [`bieu-do-chi-phi-tich-luy.png`](bao-cao/assets/bieu-do-chi-phi-tich-luy.png)).
