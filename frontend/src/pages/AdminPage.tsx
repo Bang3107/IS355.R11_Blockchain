@@ -1,8 +1,9 @@
 import { ZeroAddress, ZeroHash, getAddress, isAddress } from "ethers";
 import { useCallback, useEffect, useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
 
+import AddressLink from "../components/AddressLink";
 import TxStatus from "../components/TxStatus";
-import { CHAIN, explorerAddressUrl } from "../config";
+import { CHAIN } from "../config";
 import { getRegistry } from "../lib/contracts";
 import { contractErrorMessage } from "../lib/errors";
 import { formatDate, normalizeWebsite, safeHttpUrl } from "../lib/format";
@@ -502,17 +503,5 @@ function IssuerTable({
       </div>
       <TxStatus state={tx.state} />
     </>
-  );
-}
-
-function AddressLink({ address }: { address: string }) {
-  const url = explorerAddressUrl(address);
-  const code = <code title={address}>{shortenAddress(address, 6)}</code>;
-  return url ? (
-    <a href={url} target="_blank" rel="noreferrer">
-      {code}
-    </a>
-  ) : (
-    code
   );
 }

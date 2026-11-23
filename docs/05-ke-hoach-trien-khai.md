@@ -134,6 +134,8 @@ Mã việc: **PB** Phạm Bằng · **TV** Thái Văn Vũ · **LH** Lan Hương 
 | GB-6 | Rà soát quyền riêng tư (metadata, link, log backend); (tùy chọn) deploy frontend lên Vercel/Netlify + backend lên Render | Checklist riêng tư đạt |
 | ALL-2 | Kiểm thử chéo trên Sepolia theo test case, sửa lỗi | Không còn lỗi nghiêm trọng |
 
+> **Từ 22/11:** lịch tuần 5–6 bên dưới được thay bằng [docs/09 · Lộ trình hoàn thành](09-lo-trinh-hoan-thanh.md) (chia lại việc theo rubric của giảng viên, mỗi người làm độc lập).
+
 ### Tuần 5 · 16/11 → 22/11 · Báo cáo & video → M4
 
 | Mã | Việc | Kết quả cần có |

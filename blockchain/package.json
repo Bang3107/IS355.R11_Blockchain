@@ -15,6 +15,8 @@
     "deploy:sepolia": "hardhat run scripts/deploy.ts --network sepolia",
     "seed:sepolia": "hardhat run scripts/seed-sepolia.ts --network sepolia",
     "verify:sepolia": "hardhat run scripts/verify.ts --network sepolia",
+    "e2e:local": "hardhat run scripts/e2e-testnet.ts --network localhost",
+    "e2e:sepolia": "hardhat run scripts/e2e-testnet.ts --network sepolia",
     "export-abi": "hardhat run scripts/export-abi.ts"
   },
   "dependencies": {

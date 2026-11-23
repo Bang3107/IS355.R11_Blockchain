@@ -1,11 +1,14 @@
+import { Suspense, lazy } from "react";
 import { Link, Route, Routes } from "react-router";
 
 import Layout from "./components/Layout";
 import AdminPage from "./pages/AdminPage";
 import HomePage from "./pages/HomePage";
-import IssuerPortalPage from "./pages/IssuerPortalPage";
 import PortfolioPage from "./pages/PortfolioPage";
 import VerifierPage from "./pages/VerifierPage";
+
+// Chỉ đơn vị phát hành dùng → tách chunk riêng (kèm lib phát hành + qrcode.react), trang khác tải nhanh hơn
+const IssuerPortalPage = lazy(() => import("./pages/IssuerPortalPage"));
 
 function NotFoundPage() {
   return (
@@ -32,7 +35,14 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
-        <Route path="issuer" element={<IssuerPortalPage />} />
+        <Route
+          path="issuer"
+          element={
+            <Suspense fallback={<p className="muted">Đang tải Issuer Portal…</p>}>
+              <IssuerPortalPage />
+            </Suspense>
+          }
+        />
         <Route path="portfolio" element={<PortfolioPage />} />
         <Route path="verify" element={<VerifierPage />} />
         <Route path="admin" element={<AdminPage />} />
