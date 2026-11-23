@@ -11,7 +11,6 @@
 | 07 | [Phân tích chi phí](07-phan-tich-chi-phi.md) | Mô hình chi phí & thời gian so với background check truyền thống | Chương 6 |
 | 08 | [Đề cương báo cáo](08-de-cuong-bao-cao.md) | Chương mục, người viết, số trang | Báo cáo |
 | 09 | [Lộ trình hoàn thành](09-lo-trinh-hoan-thanh.md) | Đối chiếu rubric của giảng viên, việc từng người, quy chuẩn báo cáo/slide/video, lịch 22/11 → 29/11 | Cả nhóm — **đọc từ 22/11** |
-| 11 | [Triển khai online](11-trien-khai-online.md) | Deploy backend lên Render, frontend lên Vercel, kiểm tra trước demo | Demo, phụ lục A |
 
 Tài liệu từng phần mã nguồn: [blockchain/](../blockchain/README.md) · [frontend/](../frontend/README.md) · [backend/](../backend/README.md) · [shared/](../shared/README.md) · Quy ước nhóm: [CONTRIBUTING.md](../CONTRIBUTING.md).
 
