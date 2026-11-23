@@ -1,0 +1,35 @@
+# Render Blueprint — backend FastAPI của VeriCred (proxy upload IPFS + API xác thực Web3.py)
+# Hướng dẫn: docs/11-trien-khai-online.md
+# Biến có `sync: false` → Render hỏi giá trị khi tạo Blueprint; nhập trên dashboard, KHÔNG ghi vào file này.
+services:
+  - type: web
+    name: vericred-api
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    # Không đặt rootDir: backend cần đọc shared/schemas ở thư mục gốc repo
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - backend/**
+        - shared/**
+        - render.yaml
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: RPC_URL
+        value: https://ethereum-sepolia-rpc.publicnode.com
+      - key: CHAIN_ID
+        value: "11155111"
+      - key: MAX_UPLOAD_MB
+        value: "10"
+      - key: PINATA_JWT
+        sync: false
+      - key: PINATA_GATEWAY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
