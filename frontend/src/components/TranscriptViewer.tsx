@@ -51,7 +51,7 @@ export default function TranscriptViewer({ transcriptCID, iv, mimeType, transcri
       const plain = await decryptFile(cipher, transcriptKey, iv, mimeType);
       const objectUrl = URL.createObjectURL(plain);
       setView({ state: "ok", url: objectUrl });
-      window.open(objectUrl, "_blank", "noopener");
+      window.open(objectUrl, "_blank", "noopener,noreferrer");
     } catch (err) {
       setView({ state: "error", message: (err as Error).message });
     }

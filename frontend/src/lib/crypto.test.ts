@@ -2,14 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import {
   checkFileIntegrity,
+  checkPersonalData,
   decryptFile,
   encryptFile,
   formatGpa,
   fromBase64Url,
   generateSalt,
   hashPersonalField,
+  isValidSalt,
   matchesPersonalHash,
   normalizeCitizenId,
+  parseGpaInput,
   sha256File,
   toBase64Url,
 } from "./crypto";
@@ -111,5 +114,48 @@ describe("crypto.ts", () => {
     await expect(decryptFile(new Blob([bytes]), enc.keyB64, enc.ivB64, "application/pdf")).rejects.toThrow(
       "đã bị thay đổi",
     );
+  });
+});
+
+describe("checkPersonalData (Verifier đối chiếu CCCD/GPA)", () => {
+  const ON_CHAIN = { citizenIdHash: CCCD_HASH, gpaHash: GPA_HASH };
+  const NO_GPA = { citizenIdHash: CCCD_HASH, gpaHash: "0x" + "0".repeat(64) };
+
+  it("khớp khi CCCD (có khoảng trắng) và GPA đúng", () => {
+    expect(checkPersonalData(SALT, ON_CHAIN, { citizenId: "079 205 001 234", gpa: { value: 3.45, scale: 4 } })).toEqual({
+      cccd: "match",
+      gpa: "match",
+    });
+  });
+
+  it("không khớp khi khai sai CCCD, GPA hoặc sai thang điểm", () => {
+    expect(checkPersonalData(SALT, ON_CHAIN, { citizenId: "079205001235", gpa: { value: 3.5, scale: 4 } })).toEqual({
+      cccd: "mismatch",
+      gpa: "mismatch",
+    });
+    expect(checkPersonalData(SALT, ON_CHAIN, { gpa: { value: 3.45, scale: 10 } }).gpa).toBe("mismatch");
+  });
+
+  it("salt khác (link của chứng chỉ khác) → không khớp", () => {
+    const otherSalt = "0x" + "22".repeat(32);
+    expect(checkPersonalData(otherSalt, ON_CHAIN, { citizenId: "079205001234" }).cccd).toBe("mismatch");
+  });
+
+  it("bỏ trống trường nào thì trường đó null; chứng chỉ không lưu GPA → not-applicable", () => {
+    expect(checkPersonalData(SALT, ON_CHAIN, { citizenId: "079205001234" })).toEqual({ cccd: "match", gpa: null });
+    expect(checkPersonalData(SALT, NO_GPA, { gpa: { value: 3.45, scale: 4 } }).gpa).toBe("not-applicable");
+  });
+
+  it("salt / CCCD sai định dạng → báo lỗi", () => {
+    expect(() => checkPersonalData("0x1234", ON_CHAIN, { citizenId: "079205001234" })).toThrow("Salt không hợp lệ");
+    expect(() => checkPersonalData(SALT, ON_CHAIN, { citizenId: "12345" })).toThrow("12 chữ số");
+    expect(isValidSalt(` ${SALT} `)).toBe(true);
+  });
+
+  it("parseGpaInput nhận dấu phẩy và dạng có thang điểm", () => {
+    expect(parseGpaInput("3,45")).toBe(3.45);
+    expect(parseGpaInput(" 8.5/10 ")).toBe(8.5);
+    expect(parseGpaInput("abc")).toBeNull();
+    expect(parseGpaInput("")).toBeNull();
   });
 });

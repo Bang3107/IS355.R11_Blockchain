@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
 import DocumentIntegrityCheck from "../components/DocumentIntegrityCheck";
+import PersonalDataCheck from "../components/PersonalDataCheck";
 import QrScanner from "../components/QrScanner";
 import SbtOwnershipCheck from "../components/SbtOwnershipCheck";
 import TranscriptViewer from "../components/TranscriptViewer";
@@ -247,8 +248,11 @@ function VerificationReport({
           <IssuerCard address={credential.issuer} />
           <SbtOwnershipCheck tokenId={credential.id} expectedHolder={context.holder ?? credential.holder} />
           <DocumentIntegrityCheck documentCID={credential.documentCID} documentHash={credential.documentHash} />
-          {/* TODO(huong): gắn component đối chiếu CCCD/GPA của Bảo khi merge — truyền context.salt,
-              credential.citizenIdHash, credential.gpaHash (thiếu salt → component tự hướng dẫn). */}
+          <PersonalDataCheck
+            salt={context.salt}
+            citizenIdHash={credential.citizenIdHash}
+            gpaHash={credential.gpaHash}
+          />
         </>
       )}
     </>
