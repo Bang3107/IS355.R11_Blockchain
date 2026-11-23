@@ -40,14 +40,16 @@ class PinataClient:
     def gateway_url(self, cid: str) -> str:
         return f"{self._gateway}{cid}"
 
-    async def upload_file(self, data: bytes, filename: str, content_type: str) -> UploadResponse:
+    async def upload_file(
+        self, data: bytes, filename: str, content_type: str, uploader: str | None = None
+    ) -> UploadResponse:
         """Upload `data` lên Pinata (network=public) và trả về CID + SHA-256 của đúng byte đã gửi."""
         digest = sha256_hex(data)
         form = {
             "network": "public",
             "name": filename,
-            # keyvalues giúp tìm file trên dashboard Pinata; chỉ chứa thông tin không nhạy cảm.
-            "keyvalues": json.dumps({"app": "vericred", "sha256": digest}),
+            # keyvalues giúp tìm file trên dashboard Pinata (kèm ví đã upload để truy vết); không chứa dữ liệu nhạy cảm.
+            "keyvalues": json.dumps({"app": "vericred", "sha256": digest, **({"uploader": uploader} if uploader else {})}),
         }
         files = {"file": (filename, data, content_type)}
         headers = {"Authorization": f"Bearer {self._jwt}"}
@@ -84,11 +86,11 @@ class PinataClient:
             gateway_url=self.gateway_url(cid),
         )
 
-    async def upload_json(self, content: dict[str, Any], name: str) -> UploadResponse:
+    async def upload_json(self, content: dict[str, Any], name: str, uploader: str | None = None) -> UploadResponse:
         """Serialize JSON (UTF-8, giữ nguyên tiếng Việt) rồi upload như 1 file application/json."""
         data = json.dumps(content, ensure_ascii=False, indent=2).encode("utf-8")
         filename = name if name.lower().endswith(".json") else f"{name}.json"
-        return await self.upload_file(data, filename, "application/json")
+        return await self.upload_file(data, filename, "application/json", uploader=uploader)
 
 
 def get_pinata() -> PinataClient:

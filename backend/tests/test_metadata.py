@@ -44,12 +44,12 @@ class FakePinata:
     def __init__(self):
         self.uploaded: list[dict] = []
 
-    async def upload_json(self, content, name):
+    async def upload_json(self, content, name, uploader=None):
         self.uploaded.append(content)
         return UploadResponse(cid="bafkreifake", size=1, sha256="0x" + "0" * 64, gateway_url="http://gw/bafkreifake")
 
 
-def test_upload_json_validates_before_pinning(client):
+def test_upload_json_validates_before_pinning(client, as_issuer):
     fake = FakePinata()
     client.app.dependency_overrides[get_pinata] = lambda: fake
 
@@ -64,7 +64,7 @@ def test_upload_json_validates_before_pinning(client):
     assert len(fake.uploaded) == 1
 
 
-def test_upload_requires_pinata_jwt(client, monkeypatch):
+def test_upload_requires_pinata_jwt(client, as_issuer, monkeypatch):
     monkeypatch.setattr("app.services.pinata.get_settings", lambda: type("S", (), {"pinata_jwt": None})())
 
     res = client.post("/api/ipfs/json", json={"name": "x", "content": load_example("metadata.degree.example.json")})

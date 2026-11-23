@@ -56,7 +56,7 @@ def _has_pinata_jwt() -> bool:
 
 
 @pytest.mark.skipif(not _has_pinata_jwt(), reason="Gọi Pinata thật — cần PINATA_JWT trong backend/.env (CI không có)")
-def test_upload_small_file_to_pinata(client):
+def test_upload_small_file_to_pinata(client, as_issuer):
     res = client.post("/api/ipfs/file", files={"file": ("hello.txt", b"VeriCred", "application/octet-stream")})
 
     assert res.status_code == 200

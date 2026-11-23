@@ -1,7 +1,30 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { Wallet } from "ethers";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BACKEND_URL, IPFS_GATEWAY } from "../config";
-import { fetchFromIpfs, ipfsUrl, retrieveAndVerifyDocument, uploadFile, uploadJson } from "./ipfs";
+import {
+  buildUploadAuthMessage,
+  fetchFromIpfs,
+  ipfsUrl,
+  retrieveAndVerifyDocument,
+  setUploadAuthProvider,
+  uploadFile,
+  uploadJson,
+  type UploadAuth,
+} from "./ipfs";
+
+/** Chữ ký giả — RBAC thật được kiểm ở backend/tests/test_upload_auth.py */
+const FAKE_AUTH: UploadAuth = {
+  address: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+  issuedAt: 1764000000,
+  signature: "0xsig",
+};
+const authProvider = vi.fn(async () => FAKE_AUTH);
+
+beforeEach(() => {
+  authProvider.mockClear();
+  setUploadAuthProvider(authProvider);
+});
 
 /* Test ipfs.ts với fetch giả — không gọi backend / gateway thật. */
 const DIPLOMA = "VeriCred sample diploma";
@@ -17,6 +40,63 @@ function mockFetch(impl: (url: string, init?: RequestInit) => Promise<Response> 
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
+  setUploadAuthProvider(null);
+});
+
+describe("ipfs.ts — RBAC upload (chữ ký ví đơn vị phát hành)", () => {
+  it("thông điệp + chữ ký khớp vector dùng chung với backend (test_upload_auth.py)", async () => {
+    // Khóa công khai Hardhat #1 — chỉ dùng cho test
+    const wallet = new Wallet("0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d");
+    const message = buildUploadAuthMessage(wallet.address.toLowerCase(), 11155111, 1764000000);
+
+    expect(message).toBe(
+      "VeriCred: xác nhận quyền upload lên IPFS\nVí: 0x70997970C51812dc3A010C7d01b50e0d17dc79C8\nChain ID: 11155111\nThời điểm: 1764000000",
+    );
+    expect(await wallet.signMessage(message)).toBe(
+      "0x4b8516e62824dc429eee2a0980355de5fc5ea4fb9874c88e3e66f3a30f29b7d50fcebf010a4dcc3edffffd81d8f9b46fa4cb0c68dbaab728b5f53e712b0e6d9d1c",
+    );
+  });
+
+  it("gửi 3 header xác thực kèm mọi upload (file và JSON)", async () => {
+    const fetchFn = mockFetch(() => Response.json(UPLOADED));
+
+    await uploadFile(new Blob(["x"]), "x.pdf");
+    await uploadJson({ a: 1 }, "m");
+
+    for (const [, init] of fetchFn.mock.calls) {
+      expect(init?.headers).toMatchObject({
+        "X-Upload-Address": FAKE_AUTH.address,
+        "X-Upload-Issued-At": "1764000000",
+        "X-Upload-Signature": "0xsig",
+      });
+    }
+    expect(fetchFn.mock.calls[1][1]?.headers).toMatchObject({ "Content-Type": "application/json" });
+  });
+
+  it("backend báo 401 (chữ ký hết hạn) → ký lại đúng 1 lần rồi gửi lại", async () => {
+    let calls = 0;
+    mockFetch(() => (++calls === 1 ? Response.json({ detail: "hết hạn" }, { status: 401 }) : Response.json(UPLOADED)));
+
+    expect(await uploadFile(new Blob(["x"]), "x.pdf")).toEqual(UPLOADED);
+    expect(authProvider).toHaveBeenCalledTimes(2);
+  });
+
+  it("401 lần nữa hoặc 403 → báo lỗi của backend, không lặp vô hạn", async () => {
+    mockFetch(() => Response.json({ detail: "Chữ ký không hợp lệ" }, { status: 401 }));
+    await expect(uploadFile(new Blob(["x"]), "x.pdf")).rejects.toThrow("Chữ ký không hợp lệ");
+    expect(authProvider).toHaveBeenCalledTimes(2);
+
+    mockFetch(() => Response.json({ detail: "Ví này không phải đơn vị phát hành" }, { status: 403 }));
+    await expect(uploadJson({}, "x")).rejects.toThrow("không phải đơn vị phát hành");
+  });
+
+  it("không có MetaMask → báo lỗi rõ ràng trước khi gọi backend", async () => {
+    setUploadAuthProvider(null);
+    const fetchFn = mockFetch(() => Response.json(UPLOADED));
+
+    await expect(uploadFile(new Blob(["x"]), "x.pdf")).rejects.toThrow("MetaMask");
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
 });
 
 describe("ipfs.ts", () => {

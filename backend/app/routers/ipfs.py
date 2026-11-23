@@ -1,4 +1,7 @@
-"""Proxy upload IPFS — Tiêu chí 3 · Phụ trách: Bảo."""
+"""Proxy upload IPFS — Tiêu chí 3 · Phụ trách: Bảo.
+
+Cả hai endpoint upload chỉ nhận ví đơn vị phát hành (RBAC — app/services/upload_auth.py).
+"""
 
 from typing import Annotated
 
@@ -8,6 +11,7 @@ from app.config import get_settings
 from app.schemas import JsonUploadRequest, UploadResponse
 from app.services.metadata import metadata_errors
 from app.services.pinata import PinataClient, get_pinata
+from app.services.upload_auth import require_issuer
 
 router = APIRouter()
 
@@ -53,6 +57,7 @@ def _check_type(content_type: str, data: bytes) -> None:
 @router.post("/file", response_model=UploadResponse, summary="Upload file bằng / bảng điểm (đã mã hóa)")
 async def upload_file(
     file: UploadFile,
+    issuer: Annotated[str, Depends(require_issuer)],
     pinata: Annotated[PinataClient, Depends(get_pinata)],
     name: Annotated[str | None, Form(max_length=MAX_NAME_LENGTH)] = None,
 ) -> UploadResponse:
@@ -66,12 +71,16 @@ async def upload_file(
     _check_type(content_type, data)
 
     filename = (name or file.filename or "file").strip()[:MAX_NAME_LENGTH] or "file"
-    return await pinata.upload_file(data, filename, content_type)
+    return await pinata.upload_file(data, filename, content_type, uploader=issuer)
 
 
 @router.post("/json", response_model=UploadResponse, summary="Upload metadata JSON (validate theo lược đồ chung)")
-async def upload_json(body: JsonUploadRequest, pinata: Annotated[PinataClient, Depends(get_pinata)]) -> UploadResponse:
+async def upload_json(
+    body: JsonUploadRequest,
+    issuer: Annotated[str, Depends(require_issuer)],
+    pinata: Annotated[PinataClient, Depends(get_pinata)],
+) -> UploadResponse:
     errors = metadata_errors(body.content)
     if errors:
         raise HTTPException(status_code=422, detail={"message": "Metadata không đúng lược đồ", "errors": errors})
-    return await pinata.upload_json(body.content, body.name)
+    return await pinata.upload_json(body.content, body.name, uploader=issuer)

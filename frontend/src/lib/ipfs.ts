@@ -1,10 +1,17 @@
-import { BACKEND_URL, IPFS_GATEWAY } from "../config";
+import { BrowserProvider, getAddress } from "ethers";
+
+import { BACKEND_URL, CHAIN_ID, IPFS_GATEWAY } from "../config";
 import { checkFileIntegrity, type IntegrityResult } from "./crypto";
+import { getAuthorizedAccounts, getInjectedEthereum, walletErrorMessage } from "./wallet";
 
 /*
  * Upload/tải file IPFS — Tiêu chí 3 · Phụ trách: Bảo
  * Frontend KHÔNG gọi Pinata trực tiếp (repo public, JWT không được nằm trong bundle):
  * mọi upload đi qua backend FastAPI → Pinata. Xem backend/README.md và docs/04.
+ *
+ * RBAC: backend chỉ nhận upload từ ví đơn vị phát hành (isTrustedIssuer on-chain). Trước khi upload,
+ * trình duyệt xin MetaMask ký một thông điệp có thời gian (personal_sign) và gửi kèm 3 header
+ * X-Upload-Address / X-Upload-Issued-At / X-Upload-Signature — xem backend/app/services/upload_auth.py.
  */
 
 export interface UploadResult {
@@ -21,6 +28,82 @@ export const IPFS_FETCH_TIMEOUT_MS = 20_000;
 /** URL tải nội dung `cid` qua gateway cấu hình trong VITE_IPFS_GATEWAY. Nhận cả dạng "ipfs://<cid>". */
 export function ipfsUrl(cid: string): string {
   return `${IPFS_GATEWAY}${cid.replace(/^ipfs:\/\//, "")}`;
+}
+
+// ── Xác thực upload bằng chữ ký ví (RBAC) ─────────────────────────────────
+
+/** Thời hạn chữ ký — khớp UPLOAD_AUTH_TTL_SECONDS (upload_auth_ttl_seconds) ở backend. */
+export const UPLOAD_AUTH_TTL_SECONDS = 300;
+/** Ký lại sớm hơn hạn 60 giây để không hết hạn giữa chừng khi upload file lớn. */
+const UPLOAD_AUTH_REFRESH_MARGIN = 60;
+
+export interface UploadAuth {
+  /** Địa chỉ ví đơn vị phát hành (checksum) */
+  address: string;
+  /** Thời điểm ký, Unix giây */
+  issuedAt: number;
+  /** Chữ ký EIP-191 (personal_sign) của buildUploadAuthMessage() */
+  signature: string;
+}
+
+export type UploadAuthProvider = () => Promise<UploadAuth>;
+
+/** Thông điệp ví ký — PHẢI trùng từng ký tự với build_upload_message() ở backend. */
+export function buildUploadAuthMessage(address: string, chainId: number, issuedAt: number): string {
+  return [
+    "VeriCred: xác nhận quyền upload lên IPFS",
+    `Ví: ${getAddress(address)}`,
+    `Chain ID: ${chainId}`,
+    `Thời điểm: ${issuedAt}`,
+  ].join("\n");
+}
+
+let cachedAuth: UploadAuth | null = null;
+
+/**
+ * Mặc định: ký bằng tài khoản MetaMask đang chọn. Chữ ký được dùng lại trong ~4 phút
+ * → một lần phát hành (file bằng + bảng điểm + metadata) chỉ phải ký 1 lần.
+ */
+export const metamaskUploadAuth: UploadAuthProvider = async () => {
+  const ethereum = getInjectedEthereum();
+  if (!ethereum) throw new Error("Cần MetaMask của đơn vị phát hành để upload lên IPFS");
+  const [account] = await getAuthorizedAccounts(ethereum);
+  if (!account) throw new Error("Hãy kết nối ví đơn vị phát hành trước khi upload lên IPFS");
+
+  const address = getAddress(account);
+  const now = Math.floor(Date.now() / 1000);
+  if (cachedAuth?.address === address && now - cachedAuth.issuedAt < UPLOAD_AUTH_TTL_SECONDS - UPLOAD_AUTH_REFRESH_MARGIN) {
+    return cachedAuth;
+  }
+  try {
+    const signer = await new BrowserProvider(ethereum).getSigner(address);
+    const signature = await signer.signMessage(buildUploadAuthMessage(address, CHAIN_ID, now));
+    cachedAuth = { address, issuedAt: now, signature };
+    return cachedAuth;
+  } catch (err) {
+    throw new Error(`Không ký được xác nhận upload: ${walletErrorMessage(err)}`);
+  }
+};
+
+let authProvider: UploadAuthProvider = metamaskUploadAuth;
+
+/** Đổi cách lấy chữ ký (dùng trong test); null → quay về MetaMask. */
+export function setUploadAuthProvider(provider: UploadAuthProvider | null): void {
+  authProvider = provider ?? metamaskUploadAuth;
+  clearUploadAuth();
+}
+
+/** Quên chữ ký đã lưu (VD sau khi đổi tài khoản hoặc backend báo hết hạn). */
+export function clearUploadAuth(): void {
+  cachedAuth = null;
+}
+
+function authHeaders(auth: UploadAuth): Record<string, string> {
+  return {
+    "X-Upload-Address": auth.address,
+    "X-Upload-Issued-At": String(auth.issuedAt),
+    "X-Upload-Signature": auth.signature,
+  };
 }
 
 /**
@@ -101,17 +184,28 @@ export async function retrieveAndVerifyDocument(documentCID: string, documentHas
 }
 
 async function postToBackend(path: string, init: RequestInit): Promise<UploadResult> {
-  let res: Response;
-  try {
-    res = await fetch(`${BACKEND_URL}${path}`, init);
-  } catch {
-    throw new Error(`Không kết nối được backend (${BACKEND_URL}) — backend đã chạy chưa?`);
+  // Lần 2 chỉ chạy khi backend báo 401 (chữ ký cũ hết hạn) → ký lại đúng 1 lần
+  for (let attempt = 0; ; attempt++) {
+    const auth = await authProvider();
+    let res: Response;
+    try {
+      res = await fetch(`${BACKEND_URL}${path}`, {
+        ...init,
+        headers: { ...(init.headers as Record<string, string> | undefined), ...authHeaders(auth) },
+      });
+    } catch {
+      throw new Error(`Không kết nối được backend (${BACKEND_URL}) — backend đã chạy chưa?`);
+    }
+    if (res.status === 401 && attempt === 0) {
+      clearUploadAuth();
+      continue;
+    }
+    const body: unknown = await res.json().catch(() => null);
+    if (!res.ok) {
+      throw new Error(backendErrorMessage(res.status, body));
+    }
+    return body as UploadResult;
   }
-  const body: unknown = await res.json().catch(() => null);
-  if (!res.ok) {
-    throw new Error(backendErrorMessage(res.status, body));
-  }
-  return body as UploadResult;
 }
 
 /** Rút thông báo lỗi từ `detail` của FastAPI (chuỗi, {message, errors} hoặc danh sách lỗi validate). */

@@ -110,9 +110,11 @@ def test_upload_file_rejects_response_without_cid():
 class FakePinata:
     def __init__(self):
         self.calls: list[tuple[bytes, str, str]] = []
+        self.uploaders: list[str | None] = []
 
-    async def upload_file(self, data, filename, content_type):
+    async def upload_file(self, data, filename, content_type, uploader=None):
         self.calls.append((data, filename, content_type))
+        self.uploaders.append(uploader)
         return UploadResponse(
             cid="bafkreifake",
             size=len(data),
@@ -122,7 +124,7 @@ class FakePinata:
 
 
 @pytest.fixture
-def fake(client):
+def fake(client, as_issuer):
     fake = FakePinata()
     client.app.dependency_overrides[get_pinata] = lambda: fake
     return fake
@@ -137,12 +139,13 @@ def fake(client):
         ("bang-diem.enc", b"\x01\x02ciphertext", "application/octet-stream"),
     ],
 )
-def test_upload_file_accepts_allowed_types(client, fake, filename, data, content_type):
+def test_upload_file_accepts_allowed_types(client, fake, as_issuer, filename, data, content_type):
     res = client.post("/api/ipfs/file", files={"file": (filename, data, content_type)})
 
     assert res.status_code == 200, res.text
     assert res.json()["sha256"] == "0x" + hashlib.sha256(data).hexdigest()
     assert fake.calls == [(data, filename, content_type)]
+    assert fake.uploaders == [as_issuer]
 
 
 def test_upload_file_uses_form_name(client, fake):

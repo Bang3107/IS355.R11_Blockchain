@@ -30,11 +30,21 @@ uvicorn app.main:app --reload
 | Method | Path | Mô tả | Trạng thái |
 | --- | --- | --- | --- |
 | GET | `/api/health` | Cấu hình, chainId, địa chỉ hợp đồng, kết nối RPC | ✅ |
-| POST | `/api/ipfs/file` | Upload file bằng / bảng điểm đã mã hóa (multipart `file`, `name`) — tối đa `MAX_UPLOAD_MB` (413), chỉ PDF/PNG/JPG/octet-stream (415) | ✅ |
-| POST | `/api/ipfs/json` | Upload metadata JSON — **đã validate** theo [lược đồ chung](../shared/schemas/credential-metadata.schema.json) | ✅ |
+| POST | `/api/ipfs/file` | Upload file bằng / bảng điểm đã mã hóa (multipart `file`, `name`) — tối đa `MAX_UPLOAD_MB` (413), chỉ PDF/PNG/JPG/octet-stream (415). **Chỉ ví đơn vị phát hành** (401/403, xem dưới) | ✅ |
+| POST | `/api/ipfs/json` | Upload metadata JSON — **đã validate** theo [lược đồ chung](../shared/schemas/credential-metadata.schema.json). **Chỉ ví đơn vị phát hành** | ✅ |
 | GET | `/api/credentials/{credentialNo}/verify` | `verifyCredential()` + thông tin issuer | ✅ |
 | GET | `/api/holders/{address}/credentials` | Danh sách chứng chỉ của ví | ✅ |
 | GET | `/api/ownership?holder=0x…&tokenId=1` | `checkOwnership()` trên SBT | ✅ |
+
+**Quyền upload IPFS (RBAC).** Hai endpoint `/api/ipfs/*` cần 3 header do ví đơn vị phát hành ký (`personal_sign`), frontend tự gửi qua `lib/ipfs.ts`:
+
+| Header | Giá trị |
+| --- | --- |
+| `X-Upload-Address` | Địa chỉ ví |
+| `X-Upload-Issued-At` | Thời điểm ký (Unix giây), hạn `UPLOAD_AUTH_TTL_SECONDS` (mặc định 300) |
+| `X-Upload-Signature` | Chữ ký của thông điệp `build_upload_message()` trong [`app/services/upload_auth.py`](app/services/upload_auth.py) |
+
+Thiếu/sai/hết hạn → **401** · ví không phải `isTrustedIssuer()` → **403** · không hỏi được blockchain → **503**. Ma trận quyền: [docs/04 §7.1](../docs/04-ipfs-va-bao-mat-du-lieu.md). Thử trên Swagger thì dùng frontend để lấy chữ ký (DevTools → Network → copy 3 header).
 
 JSON trả về dùng **camelCase** (khớp TypeScript), định nghĩa ở [`app/schemas.py`](app/schemas.py).
 
@@ -67,7 +77,8 @@ app/
     ├── chain.py            # ✅ verify_credential, list_holder_credentials, check_ownership (Web3.py)
     ├── hashing.py          # ✅ lược đồ băm CCCD/GPA bằng Python (solidity_keccak)
     ├── metadata.py         # ✅ validate metadata theo JSON Schema
-    └── pinata.py           # ✅ upload Pinata (network=public), lỗi Pinata → 502/504
+    ├── pinata.py           # ✅ upload Pinata (network=public), lỗi Pinata → 502/504
+    └── upload_auth.py      # ✅ RBAC upload: chữ ký ví + isTrustedIssuer() → 401/403
 scripts/verify_cli.py       # ✅ CLI xác thực bằng Web3.py
 tests/                      # pytest
 ```
