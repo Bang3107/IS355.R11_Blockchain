@@ -17,8 +17,20 @@ Các mục báo cáo được soạn dạng Markdown để review qua Pull Reque
 | Minh chứng | Nhật ký kiểm chứng SBT, chặn chuyển nhượng, CLI/API trên Sepolia | [minh-chung-sbt-sepolia.md](minh-chung-sbt-sepolia.md) | ✅ Xong |
 | Ghép chung | Chữ viết tắt, Tài liệu tham khảo, Slide & Kịch bản Video có Caption | [vu-viet-tat-va-tham-khao.md](vu-viet-tat-va-tham-khao.md) · [vu-slide-va-kich-ban-video.md](vu-slide-va-kich-ban-video.md) | ✅ Xong |
 
+## 1b. Các mục của Nguyễn Gia Bảo (TC3 · IPFS)
+
+| Mục | Tiêu đề | Tệp | Trạng thái |
+| --- | --- | --- | --- |
+| 2.2 | IPFS và các kỹ thuật mật mã (CID, SHA-256/Keccak-256, băm có salt, AES-GCM) | [2.2-ipfs-va-mat-ma.md](2.2-ipfs-va-mat-ma.md) | ✅ Xong |
+| 3.3 | Thiết kế dữ liệu (3 loại dữ liệu IPFS, metadata + JSON Schema, lược đồ băm, gói bí mật) | [3.3-thiet-ke-du-lieu.md](3.3-thiet-ke-du-lieu.md) | ✅ Xong (cần 1 hình kiến trúc dữ liệu) |
+| 4.3 | Tích hợp IPFS: upload, **RBAC + ma trận quyền**, retrieve, kiểm thử | [4.3-tich-hop-ipfs.md](4.3-tich-hop-ipfs.md) | ✅ Xong (cần chèn 7 ảnh chụp từ bản online) |
+| 5.4 | Bảo mật & quyền riêng tư (mô hình đe dọa, hạn chế) | [5.4-bao-mat-rieng-tu.md](5.4-bao-mat-rieng-tu.md) | ✅ Xong |
+| Ghép chung | Chữ viết tắt bổ sung, tài liệu tham khảo, slide & kịch bản video có caption | [bao-viet-tat-va-tham-khao.md](bao-viet-tat-va-tham-khao.md) · [bao-slide-va-kich-ban-video.md](bao-slide-va-kich-ban-video.md) | ✅ Xong |
+| File demo | 4 PDF dữ liệu giả (bằng, bảng điểm, xác nhận kinh nghiệm, bằng đã sửa) | [shared/demo/](../../shared/demo/README.md) | ✅ Xong |
+
+Chương 6 do Vũ hoàn thiện (kế thừa bản nháp số liệu của Bảo). Checklist rà soát quyền riêng tư GB-6: `docs/04` §10 (PR #11).
+
 ## 2. Các mục của thành viên khác (theo `docs/08` & `docs/09`)
 
 - **Phạm Bằng (TC1 & tổng hợp):** Chương `1`, `2.1`, `3.1`, `3.2` (Registry), `4.1`, `5.3`, `7`, `Phụ lục C` (và bộ test case `docs/10-test-case-e2e.md` trên nhánh `test/tc1-e2e-testnet`).
-- **Nguyễn Gia Bảo (TC3):** Mục `2.2`, `3.3`, `4.3`, `5.4` (bản nháp đang mở trên nhánh `docs/report-tc3-bao`).
 - **Nguyễn Lan Hương (TC2):** Mục `2.4`, `3.4`, `4.2`, `Phụ lục B`.
