@@ -1,7 +1,8 @@
 import { ZeroHash } from "ethers";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { decryptFile, hashPersonalField, sha256File } from "./crypto";
+import { setUploadAuthProvider } from "./ipfs";
 import { expiryToTimestamp, prepareIssuance, type IssuanceForm, type IssuanceStep } from "./issuance";
 import { CredentialType } from "./types";
 
@@ -61,8 +62,14 @@ const FORM: IssuanceForm = {
   transcriptFile: TRANSCRIPT,
 };
 
+beforeEach(() => {
+  // Chữ ký ví giả — RBAC upload được kiểm ở ipfs.test.ts và backend
+  setUploadAuthProvider(async () => ({ address: FORM.issuer.address, issuedAt: 1764000000, signature: "0xsig" }));
+});
+
 afterEach(() => {
   vi.unstubAllGlobals();
+  setUploadAuthProvider(null);
 });
 
 describe("issuance.ts", () => {

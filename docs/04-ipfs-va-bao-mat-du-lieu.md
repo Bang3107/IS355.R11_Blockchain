@@ -113,11 +113,18 @@ https://<app>/verify?no=UIT-2026-HTTT-000123&holder=0x90F7…b906#s=<salt>&k=<tr
 ```mermaid
 sequenceDiagram
     participant FE as Frontend
+    participant MM as MetaMask
     participant BE as Backend FastAPI
+    participant SC as CredentialRegistry
     participant P as Pinata
-    FE->>BE: POST /api/ipfs/file (multipart)
+    FE->>MM: personal_sign("VeriCred: xác nhận quyền upload…", thời điểm)
+    MM-->>FE: chữ ký (dùng lại ~4 phút)
+    FE->>BE: POST /api/ipfs/file (multipart) + X-Upload-Address / -Issued-At / -Signature
+    BE->>BE: Khôi phục địa chỉ từ chữ ký, kiểm tra còn hạn (5 phút) → sai: 401
+    BE->>SC: isTrustedIssuer(địa chỉ) (eth_call)
+    SC-->>BE: false → 403 · true → tiếp tục
     BE->>BE: Kiểm tra kích thước, loại file
-    BE->>P: POST uploads.pinata.cloud/v3/files (Bearer JWT, network=public)
+    BE->>P: POST uploads.pinata.cloud/v3/files (Bearer JWT, network=public, keyvalues.uploader)
     P-->>BE: data.cid
     BE-->>FE: cid, size, sha256, gatewayUrl
 ```
@@ -126,6 +133,43 @@ sequenceDiagram
 - JWT chỉ cấp scope tối thiểu `org:files:write`; lộ JWT → thu hồi ngay trên Pinata.
 - Phải gửi `network=public` (mặc định của Pinata là `private`).
 - Gateway: dedicated gateway của Pinata (`https://<tên>.mypinata.cloud/ipfs/`) hoặc gateway công cộng (`https://ipfs.io/ipfs/`); cấu hình bằng `VITE_IPFS_GATEWAY` / `PINATA_GATEWAY`.
+
+### 7.1. Kiểm soát truy cập tài nguyên theo vai trò (RBAC)
+
+Vai trò **không lưu ở backend** mà đọc trực tiếp từ smart contract — một nguồn sự thật duy nhất cho cả quyền ghi chứng chỉ (on-chain) lẫn quyền ghi tài nguyên IPFS (off-chain):
+
+| Vai trò | Xác định bằng | Cách chứng minh khi gọi |
+| --- | --- | --- |
+| Quản trị | `DEFAULT_ADMIN_ROLE` trên `CredentialRegistry` | Ký giao dịch bằng ví admin |
+| Đơn vị phát hành | `isTrustedIssuer(ví)` = có `ISSUER_ROLE` **và** hồ sơ đang `active` | On-chain: ký giao dịch · Backend IPFS: chữ ký `personal_sign` còn hạn (`app/services/upload_auth.py`) |
+| Người học | `ownerOf(tokenId)` trên `CredentialSBT` = ví mình; giữ gói bí mật | Giữ ví + salt + khóa bảng điểm |
+| Nhà tuyển dụng / công khai | Không cần vai trò | — (chỉ đọc) |
+
+**Ma trận quyền** (✅ được phép · ❌ bị chặn · 🔑 chỉ khi có khóa/salt từ người học):
+
+| Tài nguyên · thao tác | Quản trị | Đơn vị phát hành | Người học | Nhà tuyển dụng / công khai | Cơ chế thực thi |
+| --- | :---: | :---: | :---: | :---: | --- |
+| Định danh / gỡ / kích hoạt lại đơn vị phát hành | ✅ | ❌ | ❌ | ❌ | `onlyRole(DEFAULT_ADMIN_ROLE)` |
+| **Upload file bằng, bảng điểm (IPFS)** — `POST /api/ipfs/file` | ❌¹ | ✅ | ❌ | ❌ | Chữ ký ví + `isTrustedIssuer()` → 401 / 403 |
+| **Upload metadata (IPFS)** — `POST /api/ipfs/json` | ❌¹ | ✅ | ❌ | ❌ | Như trên + validate JSON Schema (422) |
+| Phát hành chứng chỉ + mint SBT | ❌¹ | ✅ (đúng loại được phép) | ❌ | ❌ | `onlyTrustedIssuer`, `_isTypeAllowed` |
+| Thu hồi chứng chỉ | ❌ | ✅ chỉ chứng chỉ do mình cấp | ❌ | ❌ | `NotCredentialIssuer` |
+| Đọc trạng thái, hash, CID (on-chain) | ✅ | ✅ | ✅ | ✅ | Hàm `view` công khai |
+| Tải file bằng gốc, metadata (IPFS) | ✅ | ✅ | ✅ | ✅ | Gateway công khai — nội dung vốn công khai |
+| Đọc bảng điểm (IPFS) | ❌ | ❌² | ✅ | 🔑 | Ciphertext AES-GCM-256; khóa chỉ trong gói bí mật / fragment `#k=` |
+| Đối chiếu CCCD / GPA | ❌ | ❌² | ✅ | 🔑 | Hash có salt; salt chỉ trong gói bí mật / fragment `#s=` |
+| Chuyển nhượng SBT | ❌ | ❌ | ❌ | ❌ | Soulbound (ERC-5192), `SoulboundTransferBlocked` |
+
+¹ Trừ khi ví admin cũng được định danh là đơn vị phát hành. ² Đơn vị phát hành chỉ thấy được lúc tạo (trên trình duyệt của mình); hệ thống không lưu lại khóa/salt.
+
+**Đặc điểm của cơ chế chữ ký:**
+
+- Thông điệp gồm địa chỉ ví, `chainId`, thời điểm ký → chữ ký cho mạng khác hoặc quá 5 phút (`UPLOAD_AUTH_TTL_SECONDS`) bị từ chối; khai địa chỉ người khác thì địa chỉ khôi phục không khớp → 401.
+- Không cần tài khoản/mật khẩu hay phiên đăng nhập; gỡ quyền một đơn vị ở trang Quản trị là đơn vị đó **mất quyền upload ngay** (backend hỏi hợp đồng mỗi lần).
+- Frontend tái dùng chữ ký ~4 phút → một lần phát hành (bằng + bảng điểm + metadata) chỉ hiện **1** hộp thoại ký, miễn phí (không phải giao dịch).
+- Mỗi file trên Pinata được gắn `keyvalues.uploader` = ví đã upload để truy vết.
+- Giới hạn: trong 5 phút, chữ ký bị lộ có thể bị dùng lại để upload (không phát hành được chứng chỉ vì việc đó cần ký giao dịch). Triển khai thật có thể thêm nonce dùng một lần.
+- Test: `backend/tests/test_upload_auth.py` (đủ ca 200 / 401 / 403 / 503, giả mạo địa chỉ, sai chain, hết hạn) và vector chữ ký dùng chung với `frontend/src/lib/ipfs.test.ts`.
 
 ## 8. Ai thấy được gì
 

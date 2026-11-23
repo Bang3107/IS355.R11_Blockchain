@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     pinata_jwt: SecretStr | None = None
     pinata_gateway: str = "https://gateway.pinata.cloud/ipfs/"
     max_upload_mb: int = 10
+    # Thời hạn chữ ký ví cho upload IPFS (RBAC — app/services/upload_auth.py)
+    upload_auth_ttl_seconds: int = 300
 
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 

@@ -51,7 +51,7 @@ export type IssuanceStep = "hashing" | "encrypting" | "uploading-document" | "up
 export const ISSUANCE_STEP_LABEL: Record<IssuanceStep, string> = {
   hashing: "Băm CCCD/GPA và tính SHA-256 file bằng",
   encrypting: "Mã hóa bảng điểm (AES-GCM-256)",
-  "uploading-document": "Upload file bằng lên IPFS",
+  "uploading-document": "Ký xác nhận quyền upload trong MetaMask (miễn phí) rồi upload file bằng lên IPFS",
   "uploading-transcript": "Upload bảng điểm đã mã hóa lên IPFS",
   "uploading-metadata": "Upload metadata JSON lên IPFS",
 };
