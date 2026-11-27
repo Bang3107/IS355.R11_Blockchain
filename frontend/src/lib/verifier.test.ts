@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ShareParams } from "./share";
+import { buildShareLink, type ShareParams } from "./share";
 import { CredentialStatus, CredentialType, IssuerType, type Credential, type Issuer } from "./types";
 import {
   cameraErrorMessage,
@@ -13,13 +13,14 @@ import {
 
 const HOLDER = "0x70997970C51812dc3A010C7d01b50e0d17dc79C8";
 
-/** parseShareLink giả lập — test không phụ thuộc vào hiện thực trong lib/share.ts */
+/** parseShareLink giả lập — test logic của Verifier tách khỏi hiện thực trong lib/share.ts */
 function fakeParser(result: Partial<ShareParams>) {
   return () => ({ credentialNo: null, holder: null, salt: null, transcriptKey: null, ...result });
 }
 
-function notImplemented(): never {
-  throw new Error("[TODO] Chưa hiện thực: parseShareLink()");
+/** parseShareLink ném lỗi (link hỏng) */
+function brokenParser(): never {
+  throw new Error("Link hỏng");
 }
 
 function credential(overrides: Partial<Credential> = {}): Credential {
@@ -63,8 +64,8 @@ describe("readShareParams", () => {
     expect(params).toEqual({ credentialNo: "UIT-2026-HTTT-000001", holder: HOLDER, salt: null, transcriptKey: null });
   });
 
-  it("parseShareLink lỗi / chưa hiện thực → null (Verifier vẫn nhập tay được)", () => {
-    expect(readShareParams("https://x/verify?no=A", notImplemented)).toBeNull();
+  it("parseShareLink ném lỗi (link hỏng) → null (Verifier vẫn nhập tay được)", () => {
+    expect(readShareParams("https://x/verify?no=A", brokenParser)).toBeNull();
   });
 
   it("số hiệu rỗng → credentialNo null", () => {
@@ -90,13 +91,39 @@ describe("classifyScannedText", () => {
 
   it("link không có số hiệu / chưa đọc được → báo lỗi, không coi cả URL là số hiệu", () => {
     expect(classifyScannedText("https://example.com/abc", fakeParser({})).kind).toBe("invalid");
-    expect(classifyScannedText("https://vericred.app/verify?no=A", notImplemented).kind).toBe("invalid");
+    expect(classifyScannedText("https://vericred.app/verify?no=A", brokenParser).kind).toBe("invalid");
   });
 
   it("gói bí mật JSON / nội dung trống / quá dài → báo lỗi", () => {
     expect(classifyScannedText('{"version":1,"credentialNo":"A","salt":"0x1"}').kind).toBe("invalid");
     expect(classifyScannedText("   ").kind).toBe("invalid");
     expect(classifyScannedText("A".repeat(65)).kind).toBe("invalid");
+  });
+});
+
+describe("link thật do Portfolio tạo (lib/share.ts)", () => {
+  const SALT = `0x${"ab".repeat(32)}`;
+  const link = buildShareLink("https://vericred.example", "UIT-2026-HTTT-000001", HOLDER, { salt: SALT, transcriptKey: "k" });
+
+  it("Verifier mở từ link → tự điền số hiệu, ví, salt, khóa", () => {
+    expect(readShareParams(link)).toEqual({
+      credentialNo: "UIT-2026-HTTT-000001",
+      holder: HOLDER,
+      salt: SALT,
+      transcriptKey: "k",
+    });
+  });
+
+  it("quét QR chứa link → xác thực đúng chứng chỉ, bí mật chỉ áp dụng cho số hiệu đó", () => {
+    const target = classifyScannedText(link);
+    expect(target.kind).toBe("link");
+    if (target.kind !== "link") return;
+    expect(linkContextFor("UIT-2026-HTTT-000001", target.params)).toEqual({ holder: HOLDER, salt: SALT, transcriptKey: "k" });
+    expect(linkContextFor("UIT-2026-HTTT-000002", target.params).salt).toBeNull();
+  });
+
+  it("mở thẳng trang Verifier không có tham số → không tự xác thực", () => {
+    expect(readShareParams("https://vericred.example/verify")?.credentialNo).toBeNull();
   });
 });
 

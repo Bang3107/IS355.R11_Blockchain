@@ -1,6 +1,6 @@
 # frontend/ — Issuer Portal · User Portfolio · Verifier Tool
 
-React 19 + Vite 8 + TypeScript 7 + ethers v6, kết nối MetaMask. Đây là **khung**: cấu hình, định tuyến, đọc hợp đồng đã chạy được; các trang và thư viện nghiệp vụ còn `TODO(<tên>)` theo [kế hoạch](../docs/05-ke-hoach-trien-khai.md).
+React 19 + Vite 8 + TypeScript 7 + ethers v6, kết nối MetaMask. Đủ 5 trang cho 4 vai trò: Quản trị, Issuer Portal (đơn vị phát hành), User Portfolio (người học), Verifier Tool (nhà tuyển dụng, không cần ví). Hướng dẫn từng màn hình: [Phụ lục B](../docs/bao-cao/phu-luc-b-huong-dan-su-dung.md).
 
 ## Chạy
 
@@ -33,19 +33,21 @@ src/
 │   ├── tx.ts               # ✅ useTx(): gửi giao dịch, theo dõi chờ ký → chờ xác nhận → thành công/lỗi
 │   ├── errors.ts           # ✅ contractErrorMessage(): custom error / lỗi ví / RPC → câu tiếng Việt
 │   ├── format.ts           # ✅ normalizeCredentialNo(), formatDate(), normalizeWebsite(), safeHttpUrl()
-│   ├── share.ts            # ⏳ TODO(huong)  link/QR chia sẻ cho nhà tuyển dụng
+│   ├── share.ts            # ✅ buildShareLink() / parseShareLink(): link/QR chia sẻ, salt + khóa chỉ nằm ở fragment #
 │   ├── crypto.ts           # ✅ salt, băm CCCD/GPA, SHA-256 file, kiểm tra toàn vẹn, AES-GCM
 │   ├── ipfs.ts             # ✅ upload qua backend, tải theo CID, Retrieve + so SHA-256
 │   ├── metadata.ts         # ✅ dựng metadata JSON theo shared/schemas
 │   ├── issuance.ts         # ✅ prepareIssuance(): băm → mã hóa → upload IPFS → IssueRequest + gói bí mật
 │   ├── issuerPortal.ts     # ✅ form phát hành: kiểm tra dữ liệu, chuyển sang prepareIssuance(), credentialId từ event, gói bí mật
 │   ├── sbt.ts              # ✅ verifySbtOwnership(), buildSbtImportInfo(), watchSbtInMetaMask()
-│   └── todo.ts             # helper đánh dấu chức năng chưa làm
-├── components/             # Layout (menu), WalletProvider + WalletButton, TxStatus, AddressLink, SecretBundlePanel (QR + JSON gói bí mật), TodoChecklist, DocumentIntegrityCheck, TranscriptViewer, PersonalDataCheck, SbtOwnershipCheck, ImportSbtGuide
-└── pages/                  # Home ✅ · Admin ✅ · IssuerPortal ✅ · Portfolio ⏳ · Verifier ⏳
+│   ├── portfolio.ts        # ✅ Portfolio: đọc/kiểm tra gói bí mật, lưu localStorage theo mạng, tóm tắt trạng thái
+│   ├── verifier.ts         # ✅ Verifier: đọc link chia sẻ, phân loại nội dung QR, câu kết luận theo trạng thái
+│   └── theme.ts            # ✅ chế độ sáng / tối
+├── components/             # Layout (menu), WalletProvider + WalletButton, ThemeToggle, TxStatus, AddressLink, QrScanner, SecretBundlePanel (QR + JSON gói bí mật), DocumentIntegrityCheck, TranscriptViewer, PersonalDataCheck, SbtOwnershipCheck, ImportSbtGuide
+└── pages/                  # Home ✅ · Admin ✅ · IssuerPortal ✅ · Portfolio ✅ · Verifier ✅
 ```
 
-Mỗi trang đang hiển thị danh sách việc cần làm kèm người phụ trách — xóa `<TodoChecklist>` khi trang hoàn thiện. Tìm mọi việc còn lại: tìm `TODO(` trong VS Code.
+Luồng chính: Issuer Portal phát hành → giao **gói bí mật** (QR / JSON) cho người học → Portfolio nhập gói, tạo link + QR chia sẻ → Verifier mở link là xác thực ngay, đối chiếu CCCD/GPA và xem bảng điểm nếu link kèm salt/khóa. Trang Issuer Portal và Portfolio được tách chunk riêng (`lazy`) để Verifier — thường mở trên điện thoại — tải nhanh.
 
 ## Quy ước
 

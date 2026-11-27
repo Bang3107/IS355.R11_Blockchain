@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useLocation, useNavigate } from "react-router";
 
 import DocumentIntegrityCheck from "../components/DocumentIntegrityCheck";
 import PersonalDataCheck from "../components/PersonalDataCheck";
@@ -36,7 +37,8 @@ import {
  * Chỉ dùng lời gọi view qua RPC chỉ-đọc (getRegistry() không truyền signer) → không cần ví, không tốn gas.
  *
  * Mở từ link chia sẻ (lib/share.ts): tự điền số hiệu + ví ứng viên; phần #s/#k (salt, khóa bảng điểm) chỉ
- * nằm trên trình duyệt, dùng để đối chiếu CCCD/GPA và giải mã bảng điểm.
+ * nằm trên trình duyệt, dùng để đối chiếu CCCD/GPA và giải mã bảng điểm. Đọc xong thì xóa #s/#k khỏi thanh
+ * địa chỉ (docs/04 §10 mục 14) để salt/khóa không nằm lại trong lịch sử trình duyệt hay dấu trang.
  */
 
 type Lookup =
@@ -84,6 +86,13 @@ export default function VerifierPage() {
   useEffect(() => {
     if (initialNo.current) void runLookup(initialNo.current);
   }, [runLookup]);
+
+  // Salt/khóa đã nằm trong state → bỏ fragment khỏi URL (giữ ?no=&holder= để tải lại trang vẫn xác thực được)
+  const location = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (location.hash) void navigate({ pathname: location.pathname, search: location.search }, { replace: true });
+  }, [location.hash, location.pathname, location.search, navigate]);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();

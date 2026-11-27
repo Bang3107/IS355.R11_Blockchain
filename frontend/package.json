@@ -9,6 +9,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test": "vitest run",
+    "e2e:browser": "node e2e/run.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

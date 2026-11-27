@@ -11,8 +11,7 @@ export type ShareLinkParser = (url: string) => ShareParams;
 
 /**
  * Đọc link chia sẻ bằng parseShareLink() (lib/share.ts) và chuẩn hóa số hiệu.
- * Trả null nếu không đọc được (link sai định dạng hoặc lib/share.ts chưa hiện thực) — Verifier vẫn chạy
- * bình thường với ô nhập tay.
+ * Trả null nếu không đọc được (link sai định dạng) — Verifier vẫn chạy bình thường với ô nhập tay.
  */
 export function readShareParams(url: string, parse: ShareLinkParser = parseShareLink): ShareParams | null {
   try {

@@ -189,7 +189,7 @@ Vai trò **không lưu ở backend** mà đọc trực tiếp từ smart contrac
 
 ## 10. Checklist rà soát quyền riêng tư (GB-6)
 
-Rà soát ngày 21/11/2026 trên `main` (commit `943948e`) + nhánh `feat/tc3-personal-data-check`. ✅ đạt · ⚠️ đạt có điều kiện / cần nhóm lưu ý · ❌ chưa đạt.
+Rà soát ngày 21/11/2026 trên `main` (commit `943948e`) + nhánh `feat/tc3-personal-data-check`; **cập nhật 27/11/2026** các mục 5, 11, 12, 14 sau RBAC upload (PR #15), `lib/share.ts` và User Portfolio (LH-5). ✅ đạt · ⚠️ đạt có điều kiện / cần nhóm lưu ý · ❌ chưa đạt.
 
 | # | Hạng mục | Kết quả | Bằng chứng / ghi chú |
 | --- | --- | --- | --- |
@@ -197,16 +197,16 @@ Rà soát ngày 21/11/2026 trên `main` (commit `943948e`) + nhánh `feat/tc3-pe
 | 2 | On-chain chỉ lưu hash có salt, salt ngẫu nhiên 32 byte cho mỗi chứng chỉ | ✅ | `prepareIssuance()` gọi `generateSalt()` (WebCrypto) mỗi lần phát hành |
 | 3 | CCCD/GPA không rời trình duyệt ở dạng rõ | ✅ | Băm ở `lib/crypto.ts`; `prepareIssuance()` chỉ gửi lên backend file bằng, bảng điểm đã mã hóa, metadata. Verifier đối chiếu CCCD/GPA hoàn toàn trên trình duyệt (`PersonalDataCheck`), ô nhập tắt `autocomplete`, không lưu lại |
 | 4 | Bảng điểm chỉ lên IPFS ở dạng mã hóa AES-GCM-256; backend/Pinata không thấy bản rõ | ✅ | `encryptFile()`; test `issuance.test.ts` kiểm tra byte upload không chứa nội dung gốc |
-| 5 | Salt/khóa trong link chia sẻ nằm ở fragment `#`, không gửi lên server | ⚠️ | Thiết kế đúng (§6), nhưng `lib/share.ts` (`buildShareLink`/`parseShareLink`) **vẫn còn TODO(huong)** → hiện Verifier chưa nhận được `#s`/`#k` từ link; `PersonalDataCheck` có ô dán salt thủ công để dùng tạm |
+| 5 | Salt/khóa trong link chia sẻ nằm ở fragment `#`, không gửi lên server | ✅ | `lib/share.ts`: `buildShareLink` chỉ đặt salt/khóa trong fragment; `parseShareLink` chỉ đọc bí mật từ fragment, bỏ qua `?s=`/`?k=` đặt nhầm trong query. Test: `share.test.ts`, `verifier.test.ts` (link thật do Portfolio tạo) |
 | 6 | Link ra ngoài không làm lộ URL | ✅ | Mọi `target="_blank"` đều có `rel="noreferrer"`, `window.open` dùng `noopener,noreferrer` (đã sửa trong `TranscriptViewer`); fragment vốn không bao giờ nằm trong header `Referer` |
 | 7 | JWT Pinata chỉ ở backend, không nằm trong bundle frontend | ✅ | Frontend upload qua `/api/ipfs/*`; không có biến `VITE_*` chứa bí mật |
 | 8 | Không có bí mật trong lịch sử git | ✅ | Quét toàn bộ `git log --all -p`: không có JWT (`eyJhbGci…`), giá trị `PRIVATE_KEY`/`PINATA_JWT`/`ETHERSCAN_API_KEY`, không có file `.env` nào từng được commit |
 | 9 | Log backend không ghi JWT, nội dung file, dữ liệu cá nhân | ✅ | `pinata.py` chỉ log tên file, kích thước, mã HTTP, loại exception; `chain.py` chỉ log loại exception. Backend không bao giờ nhận CCCD/GPA |
 | 10 | Frontend không `console.log` dữ liệu nhạy cảm | ✅ | Không có `console.*` trong `frontend/src` (trừ test) |
-| 11 | `localStorage` không chứa dữ liệu nhạy cảm | ✅ / ⚠️ | Hiện chỉ lưu giao diện sáng/tối và cờ “Ngắt ví”. Khi Hương làm “Nhập gói bí mật → lưu localStorage” (LH-5): chỉ lưu khi người dùng đồng ý, có nút “Xóa gói bí mật”, cảnh báo không dùng trên máy dùng chung |
-| 12 | Backend chống lạm dụng upload | ⚠️ | Có giới hạn kích thước (413) và loại file (415, kiểm tra magic bytes), CORS chỉ cho origin frontend. **Chưa** có xác thực/giới hạn tần suất → ai gọi thẳng API cũng upload được bằng quota của nhóm. Chấp nhận cho đồ án; triển khai thật cần yêu cầu chữ ký ví issuer hoặc rate limit |
+| 11 | `localStorage` không chứa dữ liệu nhạy cảm | ✅ / ⚠️ | Ngoài giao diện sáng/tối và cờ “Ngắt ví”, Portfolio lưu gói bí mật (salt + khóa bảng điểm) vào `vericred-secrets-<chainId>` **chỉ khi người học bấm “Lưu gói bí mật”**; mỗi chứng chỉ có nút “Xóa khỏi trình duyệt này”, giao diện nhắc xóa khi dùng máy chung và chỉ hiện salt rút gọn. ⚠️ localStorage không mã hóa: ai dùng chung hồ sơ trình duyệt vẫn đọc được |
+| 12 | Backend chống lạm dụng upload | ✅ / ⚠️ | Từ PR #15: chỉ ví đơn vị phát hành (chữ ký EIP-191 còn hạn 5 phút + `isTrustedIssuer()` on-chain) mới upload được (401/403); thêm giới hạn kích thước (413), loại file (415, kiểm tra magic bytes), CORS chỉ cho origin frontend. ⚠️ Chưa giới hạn tần suất theo ví |
 | 13 | Dữ liệu seed là dữ liệu giả | ✅ / ⚠️ | CCCD `079205001234`, GPA `3.45/4`, tên “(Demo)”. Seed dùng **salt cố định công khai** `0x11…11` để dễ demo → không được dùng cách này cho dữ liệu thật |
-| 14 | Lịch sử trình duyệt của nhà tuyển dụng | ⚠️ | URL có fragment vẫn nằm trong lịch sử trình duyệt máy nhà tuyển dụng. Đề xuất: Verifier gọi `history.replaceState` xóa `#s`/`#k` sau khi đọc (việc của LH-6) |
+| 14 | Lịch sử trình duyệt của nhà tuyển dụng | ✅ / ⚠️ | Verifier đọc `#s`/`#k` vào state rồi thay URL bằng bản không có fragment (`navigate(..., { replace: true })`, giữ `?no=&holder=`) → salt/khóa không nằm lại trên thanh địa chỉ, dấu trang. ⚠️ Mục lịch sử ghi lúc mở link vẫn có thể còn URL gốc; tải lại trang thì phải mở lại link để có salt/khóa |
 | 15 | Gateway IPFS thấy ai tải CID nào | ⚠️ | Pinata/gateway công cộng biết IP người xem file bằng/metadata (vốn công khai). Bảng điểm tải về vẫn là ciphertext |
 
-**Kết luận:** các yêu cầu cốt lõi (không lộ CCCD/GPA/bảng điểm, không lộ JWT) đều đạt. Ba việc nên làm trước khi demo: (1) Hương hoàn thành `lib/share.ts` để salt/khóa đi qua fragment; (2) xóa fragment khỏi thanh địa chỉ sau khi Verifier đọc; (3) nếu lưu gói bí mật vào `localStorage` thì có nút xóa. Các mục ⚠️ còn lại đưa vào phần hạn chế của báo cáo (mục 5.4).
+**Kết luận:** các yêu cầu cốt lõi (không lộ CCCD/GPA/bảng điểm, không lộ JWT) đều đạt. Ba việc đề xuất làm trước khi demo đã xong ngày 27/11/2026: (1) `lib/share.ts` đưa salt/khóa qua fragment; (2) Verifier xóa fragment khỏi thanh địa chỉ sau khi đọc; (3) Portfolio có nút xóa gói bí mật khỏi `localStorage`. Các mục ⚠️ còn lại đưa vào phần hạn chế của báo cáo (mục 5.4).
