@@ -2,15 +2,15 @@
 
 > Lập ngày 27/11/2026 · Dùng cùng các kịch bản: TC1 [bang-slide-va-kich-ban-video.md](bao-cao/bang-slide-va-kich-ban-video.md) · TC2 [tc2-slide-va-kich-ban-video.md](bao-cao/tc2-slide-va-kich-ban-video.md) · TC3 [bao-slide-va-kich-ban-video.md](bao-cao/bao-slide-va-kich-ban-video.md) · TC4 [vu-slide-va-kich-ban-video.md](bao-cao/vu-slide-va-kich-ban-video.md) · Kịch bản tổng: [docs/06](06-kich-ban-demo.md).
 
-## 1. Tình trạng trên Sepolia (kiểm tra 27/11/2026, block 12 222 034)
+## 1. Tình trạng trên Sepolia (kiểm tra 27/11/2026, block 12 222 034 — cột cuối cập nhật lúc 16:40)
 
 | Mục | Hiện trạng | Cần làm |
 | --- | --- | --- |
 | Hợp đồng | `CredentialRegistry 0xc71D…eA72`, `CredentialSBT 0x569A…0B11` đã verify | — |
-| Đơn vị phát hành | Chỉ có ví seed `0x6b00…fCa08` (“Trường ĐH CNTT (Seed)”, giữ SEED01/SEED02) | Định danh ví UIT và Công ty ABC (bước 2.3) |
+| Đơn vị phát hành | Chỉ có ví seed `0x6b00…fCa08` (“Trường ĐH CNTT (Seed)”, giữ SEED01/SEED02) | ✅ Đã định danh ví demo UIT `0x60e4…f4f7` và Công ty ABC `0xa88C…55C7` |
 | Chứng chỉ | 2: `UIT-2026-HTTT-SEED01` (hợp lệ), `UIT-2026-CC-SEED02` (đã thu hồi) | Phát hành `UIT-2026-HTTT-DEMO01` (bước 2.4) |
-| Ví quản trị `0xe1fC…deFB` | Có `DEFAULT_ADMIN_ROLE`, **0 ETH** | Xin Sepolia ETH (bước 2.1) |
-| Bộ test case E2E | Script chạy được (local 31/31 đạt); `docs/10-test-case-e2e.md` chưa có | Chạy `npm run e2e:sepolia` (bước 2.5) |
+| Ví quản trị `0xe1fC…deFB` | Có `DEFAULT_ADMIN_ROLE`, **0 ETH** | ✅ Đã nhận 0,05 ETH (Google Cloud Faucet) |
+| Bộ test case E2E | Script chạy được (local 31/31 đạt); `docs/10-test-case-e2e.md` chưa có | ✅ **31/31 đạt trên Sepolia**, 6 giao dịch thật ([docs/10](10-test-case-e2e.md)) |
 | Bản online | Cấu hình Vercel/Render đã có (PR #14) nhưng địa chỉ thật chưa ghi vào [docs/11](11-trien-khai-online.md) | Xác nhận với Bảo hoặc tự deploy (bước 2.2) |
 
 Giá gas Sepolia lúc kiểm tra rất thấp, nhưng có thể tăng đột ngột: mỗi ví gửi giao dịch nên có **≥ 0,02 ETH** (`issueCredential` ≈ 3 triệu gas, `addIssuer` ≈ 0,9 triệu gas — [mục 5.2](bao-cao/5.2-chi-phi-gas.md)).
@@ -77,7 +77,7 @@ npx hardhat keystore set SEPOLIA_PRIVATE_KEY   # private key ví quản trị 0x
 npm run e2e:sepolia                            # ghi docs/10-test-case-e2e.md, gửi 4–6 giao dịch
 ```
 
-Script tự kiểm tra ví có quyền quản trị và đủ ETH trước khi gửi giao dịch nào. Xong thì: điền `[X]/31` vào slide 7 và caption [6] của video TC1, thay Bảng 5.1 trong Word bằng bảng trong `docs/10`, mở PR thêm `docs/10-test-case-e2e.md`.
+Script tự kiểm tra ví có quyền quản trị và đủ ETH trước khi gửi giao dịch nào. Sau mỗi giao dịch, script chờ RPC nhất quán (3 lần đọc liên tiếp đã qua block chứa giao dịch) rồi mới kiểm tra: RPC công cộng chia tải cho nhiều node, lần chạy đầu ngày 27/11 vì đọc phải node chậm nên chỉ đạt 23/31; sau khi thêm bước chờ thì đạt 31/31. Xong thì: điền `[X]/31` vào slide 7 và caption [6] của video TC1, thay Bảng 5.1 trong Word bằng bảng trong `docs/10`, mở PR thêm `docs/10-test-case-e2e.md`.
 
 ## 3. Thứ tự quay
 

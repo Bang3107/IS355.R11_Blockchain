@@ -162,7 +162,22 @@ function parseEvent(receipt: TransactionReceipt, address: string, iface: Interfa
   return null;
 }
 
-/** Giao dịch thật: gửi, chờ receipt, kiểm tra kết quả. */
+/**
+ * RPC công cộng của testnet (VD publicnode) chia tải cho nhiều node; ngay sau khi có receipt, lệnh đọc kế tiếp có thể
+ * rơi vào node chậm vài block và thấy trạng thái CŨ. Chờ đến khi 3 lần đọc liên tiếp đều đã qua block chứa giao dịch
+ * (thêm 1 block xác nhận) rồi mới kiểm tra. Hardhat local tự đào khối theo giao dịch nên không cần chờ.
+ */
+async function settle(blockNumber: number) {
+  if (networkName !== "sepolia") return;
+  const target = blockNumber + 1;
+  let streak = 0;
+  for (let i = 0; i < 60 && streak < 3; i++) {
+    streak = (await ethers.provider.getBlockNumber()) >= target ? streak + 1 : 0;
+    if (streak < 3) await new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+}
+
+/** Giao dịch thật: gửi, chờ receipt (và RPC nhất quán), kiểm tra kết quả. */
 async function expectTx(
   group: string,
   title: string,
@@ -176,6 +191,7 @@ async function expectTx(
     console.log(`⏳ ${id} ${title} (tx ${tx.hash})`);
     const receipt = await tx.wait();
     if (!receipt) throw new Error("Không nhận được receipt");
+    await settle(receipt.blockNumber);
     txs.push({ id, hash: receipt.hash, gasUsed: receipt.gasUsed, fee: receipt.gasUsed * (receipt.gasPrice ?? 0n) });
     const [pass, actual] = await verify(receipt);
     rows.push({ id, group, title, expected, actual, pass, evidence: txLink(receipt.hash) });
