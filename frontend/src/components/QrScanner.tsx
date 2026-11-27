@@ -5,8 +5,8 @@ import { cameraErrorMessage } from "../lib/verifier";
 
 /*
  * Quét mã QR bằng camera (html5-qrcode) — Tiêu chí 2 · Phụ trách: Hương
- * Dùng ở Verifier Tool: nhà tuyển dụng quét QR ứng viên đưa (điện thoại: camera sau).
- * Máy không có camera → chọn ảnh chụp mã QR.
+ * Dùng ở Verifier Tool (nhà tuyển dụng quét QR ứng viên đưa — điện thoại: camera sau) và User Portfolio
+ * (người học quét QR “gói bí mật” trường giao). Máy không có camera → chọn ảnh chụp mã QR.
  *
  *   {scanning && <QrScanner onResult={(text) => ...} onCancel={() => setScanning(false)} />}
  *
@@ -18,13 +18,15 @@ interface Props {
   /** Nội dung mã QR đọc được (gọi đúng 1 lần) */
   onResult: (text: string) => void;
   onCancel: () => void;
+  /** Câu hướng dẫn khi camera đang quét (mặc định: câu dành cho nhà tuyển dụng ở Verifier) */
+  hint?: string;
 }
 
 type CameraState = "starting" | "scanning" | "error";
 
 let readerSeq = 0;
 
-export default function QrScanner({ onResult, onCancel }: Props) {
+export default function QrScanner({ onResult, onCancel, hint = "Đưa mã QR của ứng viên vào giữa khung hình." }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const onResultRef = useRef(onResult);
   const [camera, setCamera] = useState<CameraState>("starting");
@@ -122,7 +124,7 @@ export default function QrScanner({ onResult, onCancel }: Props) {
       <div ref={hostRef} className="qr-viewport" aria-label="Khung camera quét mã QR" />
       <p className="small muted" aria-live="polite">
         {camera === "starting" && "Đang bật camera… (trình duyệt có thể hỏi quyền dùng camera)"}
-        {camera === "scanning" && "Đưa mã QR của ứng viên vào giữa khung hình."}
+        {camera === "scanning" && hint}
       </p>
       {error && <p className="notice warn">{error}</p>}
       <div className="actions">

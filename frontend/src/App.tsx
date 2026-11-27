@@ -4,11 +4,12 @@ import { Link, Route, Routes } from "react-router";
 import Layout from "./components/Layout";
 import AdminPage from "./pages/AdminPage";
 import HomePage from "./pages/HomePage";
-import PortfolioPage from "./pages/PortfolioPage";
 import VerifierPage from "./pages/VerifierPage";
 
-// Chỉ đơn vị phát hành dùng → tách chunk riêng (kèm lib phát hành + qrcode.react), trang khác tải nhanh hơn
+// Chỉ đơn vị phát hành / người học dùng → tách chunk riêng (kèm lib phát hành, qrcode.react), Verifier của
+// nhà tuyển dụng (thường mở trên điện thoại) tải nhanh hơn
 const IssuerPortalPage = lazy(() => import("./pages/IssuerPortalPage"));
+const PortfolioPage = lazy(() => import("./pages/PortfolioPage"));
 
 function NotFoundPage() {
   return (
@@ -43,7 +44,14 @@ export default function App() {
             </Suspense>
           }
         />
-        <Route path="portfolio" element={<PortfolioPage />} />
+        <Route
+          path="portfolio"
+          element={
+            <Suspense fallback={<p className="muted">Đang tải User Portfolio…</p>}>
+              <PortfolioPage />
+            </Suspense>
+          }
+        />
         <Route path="verify" element={<VerifierPage />} />
         <Route path="admin" element={<AdminPage />} />
         <Route path="*" element={<NotFoundPage />} />
