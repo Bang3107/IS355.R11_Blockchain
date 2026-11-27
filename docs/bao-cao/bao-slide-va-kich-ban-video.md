@@ -63,4 +63,4 @@ Chuẩn bị: bản online (Vercel), 2 profile Chrome: **A** = ví đơn vị ph
 | 8 | 2:15–2:35 | Mở link chia sẻ có khóa → **Xem bảng điểm** → PDF bảng điểm hiện ra; nhập CCCD → “Khớp” | “Chỉ người có khóa/salt do sinh viên chia sẻ mới xem được bảng điểm và đối chiếu CCCD” |
 | 9 | 2:35–2:45 | Slide ma trận quyền | “Vai trò lấy trực tiếp từ smart contract — một nguồn sự thật cho cả on-chain và IPFS” |
 
-*Ghi chú quay:* nếu `lib/share.ts` (Hương) chưa xong ở bước 8, dán salt vào ô “Salt (0x…)” của mục Đối chiếu CCCD/GPA và mở bảng điểm từ trang Portfolio bằng gói bí mật.
+*Ghi chú quay (cập nhật 27/11):* `lib/share.ts` và User Portfolio đã xong — ở bước 8 lấy link từ mục “Chia sẻ cho nhà tuyển dụng” của Portfolio (tick kèm salt và khóa bảng điểm); Verifier tự điền số hiệu, nhận salt/khóa từ phần `#` rồi xóa phần này khỏi thanh địa chỉ.

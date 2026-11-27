@@ -29,6 +29,9 @@ const STATUS_LABEL = ["NotFound", "Valid", "Revoked", "Expired"];
 const PLACEHOLDER_CID = "bafkreidvbhs33ighmljlvr7zbv2ywwzcmp5adtf4kqvlly67cy56bdtmve";
 const TAG = "[Kiểm thử E2E]";
 const MIN_BALANCE_ETH = "0.003";
+// Gas cả bộ test: ~1 triệu trên Hardhat, ~5,5 triệu trên Sepolia vì EIP-8037 tăng phí tạo trạng thái mới
+// (addIssuer ~0,91 triệu, issueCredential ~3,03 triệu, revokeCredential ~0,58 triệu — docs/bao-cao/5.2)
+const ESTIMATED_GAS = 6_000_000n;
 
 interface Row {
   id: string;
@@ -159,7 +162,22 @@ function parseEvent(receipt: TransactionReceipt, address: string, iface: Interfa
   return null;
 }
 
-/** Giao dịch thật: gửi, chờ receipt, kiểm tra kết quả. */
+/**
+ * RPC công cộng của testnet (VD publicnode) chia tải cho nhiều node; ngay sau khi có receipt, lệnh đọc kế tiếp có thể
+ * rơi vào node chậm vài block và thấy trạng thái CŨ. Chờ đến khi 3 lần đọc liên tiếp đều đã qua block chứa giao dịch
+ * (thêm 1 block xác nhận) rồi mới kiểm tra. Hardhat local tự đào khối theo giao dịch nên không cần chờ.
+ */
+async function settle(blockNumber: number) {
+  if (networkName !== "sepolia") return;
+  const target = blockNumber + 1;
+  let streak = 0;
+  for (let i = 0; i < 60 && streak < 3; i++) {
+    streak = (await ethers.provider.getBlockNumber()) >= target ? streak + 1 : 0;
+    if (streak < 3) await new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+}
+
+/** Giao dịch thật: gửi, chờ receipt (và RPC nhất quán), kiểm tra kết quả. */
 async function expectTx(
   group: string,
   title: string,
@@ -173,6 +191,7 @@ async function expectTx(
     console.log(`⏳ ${id} ${title} (tx ${tx.hash})`);
     const receipt = await tx.wait();
     if (!receipt) throw new Error("Không nhận được receipt");
+    await settle(receipt.blockNumber);
     txs.push({ id, hash: receipt.hash, gasUsed: receipt.gasUsed, fee: receipt.gasUsed * (receipt.gasPrice ?? 0n) });
     const [pass, actual] = await verify(receipt);
     rows.push({ id, group, title, expected, actual, pass, evidence: txLink(receipt.hash) });
@@ -215,8 +234,15 @@ if (!(await registry.hasRole(ethers.ZeroHash, runner.address))) {
   throw new Error(`Ví ${runner.address} không có DEFAULT_ADMIN_ROLE trên ${networkName}. Hãy dùng ví quản trị.`);
 }
 const balanceBefore = await ethers.provider.getBalance(runner.address);
-if (balanceBefore < ethers.parseEther(MIN_BALANCE_ETH)) {
-  throw new Error(`Ví ${runner.address} chỉ còn ${ethers.formatEther(balanceBefore)} ETH, cần ít nhất ${MIN_BALANCE_ETH} ETH.`);
+// Đủ phí cho cả bộ test theo giá gas hiện tại, để không hết ETH giữa chừng (bỏ dở đơn vị thử nghiệm trên chuỗi)
+const feeData = await ethers.provider.getFeeData();
+const gasPrice = feeData.maxFeePerGas ?? feeData.gasPrice ?? 0n;
+const minBalanceWei = [ethers.parseEther(MIN_BALANCE_ETH), gasPrice * ESTIMATED_GAS].reduce((a, b) => (a > b ? a : b));
+if (balanceBefore < minBalanceWei) {
+  throw new Error(
+    `Ví ${runner.address} chỉ còn ${ethers.formatEther(balanceBefore)} ETH, cần ít nhất ${ethers.formatEther(minBalanceWei)} ETH ` +
+      `(~${ESTIMATED_GAS / 1_000_000n} triệu gas × ${ethers.formatUnits(gasPrice, "gwei")} gwei).`,
+  );
 }
 const profile = await registry.getIssuer(runner.address);
 const runnerIsSchool = profile.active && Number(profile.issuerType) === IssuerType.Education;

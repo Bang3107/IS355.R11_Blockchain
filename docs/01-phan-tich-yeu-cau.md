@@ -37,7 +37,7 @@ flowchart LR
 
 ## 3. Yêu cầu chức năng ↔ Rubric
 
-Trạng thái tại ngày 19/10/2026: ✅ xong · ⏳ còn TODO (người phụ trách theo [kế hoạch](05-ke-hoach-trien-khai.md)).
+Trạng thái cập nhật ngày 27/11/2026 (bản đầu: 19/10/2026): ✅ xong · ⏳ còn TODO (người phụ trách theo [kế hoạch](05-ke-hoach-trien-khai.md)). Đối chiếu đầy đủ với rubric của giảng viên: [docs/09](09-lo-trinh-hoan-thanh.md) §1.
 
 ### Tiêu chí 1 — Smart contract (10 điểm)
 
@@ -53,21 +53,21 @@ Trạng thái tại ngày 19/10/2026: ✅ xong · ⏳ còn TODO (người phụ 
 
 | Yêu cầu | Hiện thực | Trạng thái |
 | --- | --- | --- |
-| Issuer Portal — nhập thông tin, “Ký xác nhận” | `frontend/src/pages/IssuerPortalPage.tsx` + MetaMask | ⏳ Hương |
-| User Portfolio — danh sách bằng đang sở hữu | `PortfolioPage.tsx` ← `getCredentialsByHolder()` | ⏳ Hương |
-| Verifier Tool — nhập/quét mã → Hợp lệ/Không hợp lệ | `VerifierPage.tsx` (html5-qrcode) | ⏳ Hương, Vũ |
-| Mã hóa CCCD, GPA trước khi lên chain | `lib/crypto.ts` — keccak256 có salt | ⏳ Bảo |
-| Tương tác bằng Web3.py | `backend/app/services/chain.py`, REST API, CLI | ⏳ Vũ |
+| Issuer Portal — nhập thông tin, “Ký xác nhận” | `frontend/src/pages/IssuerPortalPage.tsx` + MetaMask (PR #9) | ✅ |
+| User Portfolio — danh sách bằng đang sở hữu | `PortfolioPage.tsx` ← `getCredentialsByHolder()`; nhập gói bí mật, link/QR chia sẻ (`lib/share.ts`) | ✅ |
+| Verifier Tool — nhập/quét mã → Hợp lệ/Không hợp lệ | `VerifierPage.tsx` (html5-qrcode), tự điền từ link/QR chia sẻ (PR #7, #11) | ✅ |
+| Mã hóa CCCD, GPA trước khi lên chain | `lib/crypto.ts` — keccak256 có salt; bảng điểm AES-GCM-256 (PR #1) | ✅ |
+| Tương tác bằng Web3.py | `backend/app/services/chain.py`, REST API, CLI (PR #4) | ✅ |
 
 ### Tiêu chí 3 — IPFS (10 điểm)
 
 | Yêu cầu | Hiện thực | Trạng thái |
 | --- | --- | --- |
-| File ảnh/PDF bằng tốt nghiệp | Công khai trên IPFS, `documentCID` + `documentHash` on-chain | ⏳ Bảo |
-| File bảng điểm | Mã hóa AES-GCM trước khi upload, `transcriptCID` on-chain | ⏳ Bảo |
-| Metadata JSON (tên trường, ngành, năm tốt nghiệp, hash PDF) | [Lược đồ](../shared/schemas/credential-metadata.schema.json) ✅, upload ⏳ | ⏳ Bảo |
-| Upload qua Pinata API từ frontend | Frontend → backend (giữ JWT) → Pinata | ⏳ Bảo |
-| Retrieve file gốc qua CID lưu trong contract | Verifier tải theo `documentCID`, so SHA-256 | ⏳ Bảo |
+| File ảnh/PDF bằng tốt nghiệp | Công khai trên IPFS, `documentCID` + `documentHash` on-chain | ✅ |
+| File bảng điểm | Mã hóa AES-GCM trước khi upload, `transcriptCID` on-chain | ✅ |
+| Metadata JSON (tên trường, ngành, năm tốt nghiệp, hash PDF) | [Lược đồ](../shared/schemas/credential-metadata.schema.json), backend validate trước khi ghim | ✅ |
+| Upload qua Pinata API từ frontend | Frontend → backend (giữ JWT) → Pinata; chỉ ví đơn vị phát hành được upload (RBAC, PR #15) | ✅ |
+| Retrieve file gốc qua CID lưu trong contract | Verifier tải theo `documentCID`, so SHA-256 | ✅ |
 
 ### Tiêu chí 4 — Token (10 điểm)
 
@@ -76,7 +76,7 @@ Trạng thái tại ngày 19/10/2026: ✅ xong · ⏳ còn TODO (người phụ 
 | Mỗi chứng chỉ = 1 NFT ERC-721 | `CredentialSBT` (`tokenId = credentialId`) | ✅ |
 | Không chuyển nhượng được (Soulbound) | Override `_update`, chặn `approve`; chuẩn ERC-5192 (`locked`, `Locked`) | ✅ |
 | `mintCredential()` | Registry gọi trong cùng giao dịch `issueCredential` | ✅ |
-| `checkOwnership()` | `checkOwnership(holder, tokenId)` — hợp đồng ✅, giao diện ⏳ | ⏳ Vũ |
+| `checkOwnership()` | `checkOwnership(holder, tokenId)` — hợp đồng, Verifier (`SbtOwnershipCheck`), REST API và CLI Web3.py | ✅ |
 
 ### Yêu cầu báo cáo
 
