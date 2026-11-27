@@ -29,6 +29,9 @@ const STATUS_LABEL = ["NotFound", "Valid", "Revoked", "Expired"];
 const PLACEHOLDER_CID = "bafkreidvbhs33ighmljlvr7zbv2ywwzcmp5adtf4kqvlly67cy56bdtmve";
 const TAG = "[Kiểm thử E2E]";
 const MIN_BALANCE_ETH = "0.003";
+// Gas cả bộ test: ~1 triệu trên Hardhat, ~5,5 triệu trên Sepolia vì EIP-8037 tăng phí tạo trạng thái mới
+// (addIssuer ~0,91 triệu, issueCredential ~3,03 triệu, revokeCredential ~0,58 triệu — docs/bao-cao/5.2)
+const ESTIMATED_GAS = 6_000_000n;
 
 interface Row {
   id: string;
@@ -215,8 +218,15 @@ if (!(await registry.hasRole(ethers.ZeroHash, runner.address))) {
   throw new Error(`Ví ${runner.address} không có DEFAULT_ADMIN_ROLE trên ${networkName}. Hãy dùng ví quản trị.`);
 }
 const balanceBefore = await ethers.provider.getBalance(runner.address);
-if (balanceBefore < ethers.parseEther(MIN_BALANCE_ETH)) {
-  throw new Error(`Ví ${runner.address} chỉ còn ${ethers.formatEther(balanceBefore)} ETH, cần ít nhất ${MIN_BALANCE_ETH} ETH.`);
+// Đủ phí cho cả bộ test theo giá gas hiện tại, để không hết ETH giữa chừng (bỏ dở đơn vị thử nghiệm trên chuỗi)
+const feeData = await ethers.provider.getFeeData();
+const gasPrice = feeData.maxFeePerGas ?? feeData.gasPrice ?? 0n;
+const minBalanceWei = [ethers.parseEther(MIN_BALANCE_ETH), gasPrice * ESTIMATED_GAS].reduce((a, b) => (a > b ? a : b));
+if (balanceBefore < minBalanceWei) {
+  throw new Error(
+    `Ví ${runner.address} chỉ còn ${ethers.formatEther(balanceBefore)} ETH, cần ít nhất ${ethers.formatEther(minBalanceWei)} ETH ` +
+      `(~${ESTIMATED_GAS / 1_000_000n} triệu gas × ${ethers.formatUnits(gasPrice, "gwei")} gwei).`,
+  );
 }
 const profile = await registry.getIssuer(runner.address);
 const runnerIsSchool = profile.active && Number(profile.issuerType) === IssuerType.Education;

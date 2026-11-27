@@ -28,9 +28,21 @@ Các mục báo cáo được soạn dạng Markdown để review qua Pull Reque
 | Ghép chung | Chữ viết tắt bổ sung, tài liệu tham khảo, slide & kịch bản video có caption | [bao-viet-tat-va-tham-khao.md](bao-viet-tat-va-tham-khao.md) · [bao-slide-va-kich-ban-video.md](bao-slide-va-kich-ban-video.md) | ✅ Xong |
 | File demo | 4 PDF dữ liệu giả (bằng, bảng điểm, xác nhận kinh nghiệm, bằng đã sửa) | [shared/demo/](../../shared/demo/README.md) | ✅ Xong |
 
-Chương 6 do Vũ hoàn thiện (kế thừa bản nháp số liệu của Bảo). Checklist rà soát quyền riêng tư GB-6: `docs/04` §10 (PR #11).
+Chương 6 do Vũ hoàn thiện (kế thừa bản nháp số liệu của Bảo). Checklist rà soát quyền riêng tư GB-6: `docs/04` §10 (PR #11, cập nhật 27/11).
+
+## 1c. Các mục Tiêu chí 2 (DApp) — bản nháp 27/11 (phân công gốc: Nguyễn Lan Hương)
+
+| Mục | Tiêu đề | Tệp | Trạng thái |
+| --- | --- | --- | --- |
+| 2.4 | Ứng dụng Web3: ví MetaMask (EIP-1193), ethers.js, mô hình ký giao dịch, Web3.py | [2.4-ung-dung-web3.md](2.4-ung-dung-web3.md) | ✅ Xong (1 hình Mermaid cần xuất PNG) |
+| 3.4 | Thiết kế giao diện: nguyên tắc, sơ đồ trang, luồng người dùng, phác thảo màn hình, trạng thái | [3.4-thiet-ke-giao-dien.md](3.4-thiet-ke-giao-dien.md) | ✅ Xong (1 hình Mermaid cần xuất PNG) |
+| 4.2 | Giao diện DApp: kết nối ví, Issuer Portal, User Portfolio, Verifier, chống lỗi giao dịch, mã hóa, kiểm thử | [4.2-giao-dien-dapp.md](4.2-giao-dien-dapp.md) | ✅ Xong (cần chèn 6 ảnh chụp từ bản online) |
+| Phụ lục B | Hướng dẫn sử dụng theo 4 vai trò + xử lý sự cố | [phu-luc-b-huong-dan-su-dung.md](phu-luc-b-huong-dan-su-dung.md) | ✅ Xong |
+| Ghép chung | Chữ viết tắt, tài liệu tham khảo [41]–[57], slide 8–12, kịch bản video TC2 có caption | [tc2-viet-tat-va-tham-khao.md](tc2-viet-tat-va-tham-khao.md) · [tc2-slide-va-kich-ban-video.md](tc2-slide-va-kich-ban-video.md) | ✅ Xong (phụ đề `video/tc2-dapp.srt` ở thư mục báo cáo chung) |
+
+Chuẩn bị ví, ETH, dữ liệu trên Sepolia và thứ tự quay các đoạn video: [`docs/12`](../12-chuan-bi-quay-demo.md).
 
 ## 2. Các mục của thành viên khác (theo `docs/08` & `docs/09`)
 
-- **Phạm Bằng (TC1 & tổng hợp):** Chương `1`, `2.1`, `3.1`, `3.2` (Registry), `4.1`, `5.3`, `7`, `Phụ lục C` (và bộ test case `docs/10-test-case-e2e.md` trên nhánh `test/tc1-e2e-testnet`).
-- **Nguyễn Lan Hương (TC2):** Mục `2.4`, `3.4`, `4.2`, `Phụ lục B`.
+- **Phạm Bằng (TC1 & tổng hợp):** Chương `1`, `2.1`, `3.1`, `3.2` (Registry), `4.1`, `5.3`, `7`, `Phụ lục C`, bảng chữ viết tắt và tài liệu tham khảo chung — soạn thẳng trên Word (thư mục chung, bản 23/11: đã có 7/9 hình, đã gộp viết tắt và tài liệu tham khảo của Vũ, Bảo). Slide mở đầu, TC1, kết luận và kịch bản video TC1: [bang-slide-va-kich-ban-video.md](bang-slide-va-kich-ban-video.md). Bộ test case `docs/10-test-case-e2e.md` sinh bằng `npm run e2e:sepolia` (script đã merge ở PR #12, chờ ví quản trị có ETH để chạy — hướng dẫn ở `docs/12` §2.5).
+- **Nguyễn Lan Hương (TC2):** Mục `2.4`, `3.4`, `4.2`, `Phụ lục B` — bản nháp ở mục 1c.
