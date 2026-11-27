@@ -53,6 +53,8 @@ cd backend && uvicorn app.main:app --reload     # terminal 1
 cd frontend && npm run dev                      # terminal 2
 ```
 
+Nếu `uvicorn` báo `[Errno 13] … forbidden by its access permissions`: Windows đang giữ cổng 8000 (xem `netsh interface ipv4 show excludedportrange protocol=tcp`) → chạy `uvicorn app.main:app --port 8765` và đặt `VITE_BACKEND_URL=http://localhost:8765` (gặp trên máy quay demo ngày 27/11).
+
 Khi chạy local, điện thoại **không mở được** link `http://localhost…` trong mã QR: cảnh nhà tuyển dụng quay bằng Chrome trên máy tính ở chế độ điện thoại (DevTools → *Toggle device toolbar*), mở link bằng nút “Mở thử trong Verifier”. Link trong metadata NFT ghi theo địa chỉ trang lúc phát hành, nên ưu tiên phát hành trên bản online.
 
 ### 2.3. Định danh đơn vị (trang Quản trị, profile Quản trị)
