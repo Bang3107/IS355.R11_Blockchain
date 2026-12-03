@@ -26,6 +26,7 @@
 * [Giảng viên hướng dẫn](#giangvien)
 * [Thành viên nhóm](#thanhvien)
 * [Đồ án môn học](#doan)
+  * [Sản phẩm nộp bài: video demo, báo cáo, slide](#nopbai)
   * [Giới thiệu đề tài](#detai)
   * [Đáp ứng yêu cầu đề bài](#rubric)
   * [Kiến trúc & công nghệ](#kientruc)
@@ -61,6 +62,17 @@
 
 ## ĐỒ ÁN MÔN HỌC
 <a name="doan"></a>
+
+### 📦 Sản phẩm nộp bài
+<a name="nopbai"></a>
+
+| Sản phẩm | File | Ghi chú |
+| :--- | :--- | :--- |
+| 🎬 Video demo | [`nop-bai/VeriCred_IS355_demo_man-hinh.mp4`](nop-bai/VeriCred_IS355_demo_man-hinh.mp4) | Quay màn hình toàn bộ luồng trên Sepolia (~8,5 phút, 24 MB) |
+| 📄 Báo cáo (Word) | [`nop-bai/BaoCao_VeriCred_IS355_hoan-chinh.docx`](nop-bai/BaoCao_VeriCred_IS355_hoan-chinh.docx) | Bản hoàn chỉnh |
+| 📊 Slide thuyết trình | [`nop-bai/BlockchainSlide.pdf`](nop-bai/BlockchainSlide.pdf) | 30 slide, PDF |
+
+> GitHub không phát trực tiếp video lớn trong trang, nên bấm vào link rồi chọn **View raw** / **Download** để xem.
 
 ### 📌 Đề tài: Bài tập 05 – Xây dựng hệ thống xác thực bằng cấp và kinh nghiệm làm việc (Blockchain-based Verification)
 <a name="detai"></a>
